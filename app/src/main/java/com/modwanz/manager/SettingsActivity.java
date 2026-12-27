@@ -17,6 +17,10 @@ import android.widget.CompoundButton;
 import android.widget.ImageView;
 import android.widget.Switch;
 import android.widget.Toast;
+import android.widget.ScrollView;
+import android.os.Handler;
+import android.os.Looper;
+import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 
 import android.app.AlertDialog;
 import android.graphics.Color;
@@ -37,6 +41,9 @@ import java.io.File;
 public class SettingsActivity extends Activity {
 
 ImageView btnBack;
+SwipeRefreshLayout swipeRefreshSettings;
+ScrollView scrollSettings;
+boolean isRefreshingUi = false;
 Switch swChromeTabs, swVancedPush, swFirebase;
 
 SharedPreferences prefs;
@@ -89,6 +96,7 @@ protected void onCreate(Bundle savedInstanceState) {
 
     updateNotificationStatus();
     setupAppearanceSection();
+    setupSettingsRefresh();
 }
 
 private void updateNotificationStatus() {
@@ -113,6 +121,7 @@ private void setSwitchListener(final Switch s, final String key, final String la
     s.setOnCheckedChangeListener(new CompoundButton.OnCheckedChangeListener() {
         @Override
         public void onCheckedChanged(CompoundButton buttonView, boolean isChecked) {
+            if (isRefreshingUi) return;
             prefs.edit().putBoolean(key, isChecked).apply();
             Toast.makeText(SettingsActivity.this, label + ": " + (isChecked ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
             updateNotificationStatus();
@@ -293,6 +302,51 @@ private void applySettingsTheme() {
     ThemeHelper.tintSwitch(swChromeTabs, accent);
     ThemeHelper.tintSwitch(swVancedPush, accent);
     ThemeHelper.tintSwitch(swFirebase, accent);
+
+    if (swipeRefreshSettings != null) {
+        swipeRefreshSettings.setColorSchemeColors(accent);
+        swipeRefreshSettings.setProgressBackgroundColorSchemeColor(ThemeHelper.getCardColor(this));
+    }
+}
+
+private void setupSettingsRefresh() {
+    swipeRefreshSettings = findViewById(R.id.swipeRefreshSettings);
+    scrollSettings = findViewById(R.id.scroll);
+    if (swipeRefreshSettings == null) return;
+
+    swipeRefreshSettings.setColorSchemeColors(ThemeHelper.getAccentColor(this));
+    swipeRefreshSettings.setProgressBackgroundColorSchemeColor(ThemeHelper.getCardColor(this));
+
+    swipeRefreshSettings.setOnChildScrollUpCallback(new SwipeRefreshLayout.OnChildScrollUpCallback() {
+        @Override
+        public boolean canChildScrollUp(SwipeRefreshLayout parent, View child) {
+            return scrollSettings != null && scrollSettings.getScrollY() > 0;
+        }
+    });
+
+    swipeRefreshSettings.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+        @Override
+        public void onRefresh() {
+            isRefreshingUi = true;
+            if (swChromeTabs != null) swChromeTabs.setChecked(prefs.getBoolean("chrome_tabs", false));
+            if (swVancedPush != null) swVancedPush.setChecked(prefs.getBoolean("valora_push", false));
+            if (swFirebase != null) swFirebase.setChecked(prefs.getBoolean("firebase", false));
+            isRefreshingUi = false;
+
+            applySettingsTheme();
+            updateNotificationStatus();
+
+            new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (swipeRefreshSettings != null) {
+                        swipeRefreshSettings.setRefreshing(false);
+                    }
+                    Toast.makeText(SettingsActivity.this, "Pengaturan diperbarui", Toast.LENGTH_SHORT).show();
+                }
+            }, 300);
+        }
+    });
 }
 
 private void showThemeDialog() {

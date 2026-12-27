@@ -12,6 +12,7 @@ import android.os.AsyncTask;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.view.animation.DecelerateInterpolator;
 import android.widget.BaseAdapter;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
@@ -70,9 +71,152 @@ public class AppAdapter extends BaseAdapter {
         }
     }
 
+    /**
+     * Animasi micro-press halus untuk semua icon aksi (info, download, update, uninstall)
+     */
+    private void animateIconTap(final View v) {
+        if (v == null) return;
+        v.animate().cancel();
+        v.animate()
+                .scaleX(0.84f)
+                .scaleY(0.84f)
+                .setDuration(65)
+                .withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        v.animate()
+                                .scaleX(1f)
+                                .scaleY(1f)
+                                .setDuration(95)
+                                .setInterpolator(new DecelerateInterpolator())
+                                .start();
+                    }
+                }).start();
+    }
+
+    /**
+     * Pergantian icon aksi (uninstall <-> download <-> update) yang sangat cepat & smooth
+     * tanpa merender ulang seluruh daftar kartu.
+     */
+    private void setActionIconSmooth(final ImageView btn, final int targetResId, boolean animate) {
+        if (btn == null) return;
+        Object currentTag = btn.getTag(R.id.btn_download);
+        int currentResId = (currentTag instanceof Integer) ? (Integer) currentTag : 0;
+
+        if (currentResId == targetResId) {
+            return;
+        }
+        btn.setTag(R.id.btn_download, targetResId);
+
+        if (!animate || currentResId == 0) {
+            btn.animate().cancel();
+            btn.setAlpha(1f);
+            btn.setScaleX(1f);
+            btn.setScaleY(1f);
+            btn.setImageResource(targetResId);
+            return;
+        }
+
+        btn.animate().cancel();
+        btn.animate()
+                .alpha(0f)
+                .scaleX(0.65f)
+                .scaleY(0.65f)
+                .setDuration(75)
+                .withEndAction(new Runnable() {
+                    @Override
+                    public void run() {
+                        btn.setImageResource(targetResId);
+                        btn.animate()
+                                .alpha(1f)
+                                .scaleX(1f)
+                                .scaleY(1f)
+                                .setDuration(115)
+                                .setInterpolator(new DecelerateInterpolator())
+                                .start();
+                    }
+                })
+                .start();
+    }
+
+    /**
+     * Update status terpasang & icon aksi secara in-place (0ms rebuild, tanpa flicker)
+     */
+    public void updateCardStateSmooth(View cardView, AppModel m, boolean animate) {
+        if (cardView == null || m == null) return;
+        Object tag = cardView.getTag();
+        if (!(tag instanceof VH)) return;
+        VH h = (VH) tag;
+
+        String installedVersion = getInstalledVersion(m.packageName);
+        String latestVersion = m.latest;
+
+        final String newText;
+        final int newColor;
+        final int targetIcon;
+
+        if (installedVersion == null) {
+            newText = "Tidak tersedia";
+            newColor = Color.parseColor("#e61919");
+            targetIcon = R.drawable.ic_download;
+        } else if (installedVersion.equals(latestVersion)) {
+            newText = "Terpasang";
+            newColor = Color.parseColor("#4CAF50");
+            targetIcon = R.drawable.ic_uninstall;
+        } else {
+            newText = "Update tersedia";
+            newColor = Color.parseColor("#F44336");
+            targetIcon = R.drawable.ic_update;
+        }
+
+        CharSequence oldText = h.installed.getText();
+        if (animate && oldText != null && !newText.equals(oldText.toString())) {
+            h.installed.animate().cancel();
+            h.installed.setAlpha(0.35f);
+            h.installed.setText(newText);
+            h.installed.setTextColor(newColor);
+            h.installed.animate().alpha(1f).setDuration(140).start();
+        } else {
+            h.installed.setText(newText);
+            h.installed.setTextColor(newColor);
+        }
+
+        setActionIconSmooth(h.btnDownload, targetIcon, animate);
+    }
+
+    /**
+     * Update tema & aksen warna pada kartu yang sudah ada tanpa merender ulang icon
+     */
+    public void applyThemeToCard(View cardView) {
+        if (cardView == null) return;
+        Object tag = cardView.getTag();
+        if (!(tag instanceof VH)) return;
+        VH h = (VH) tag;
+
+        int accent = ThemeHelper.getAccentColor(c);
+        int cardBg = ThemeHelper.getCardColor(c);
+        int textPrimary = ThemeHelper.getPrimaryTextColor(c);
+        int textSecondary = ThemeHelper.getSecondaryTextColor(c);
+
+        if (h.cardContainer != null) {
+            h.cardContainer.setBackground(ThemeHelper.createRoundedDrawable(cardBg, 14f, c));
+        }
+        if (h.expandDrawer != null) {
+            h.expandDrawer.setBackground(ThemeHelper.createBottomRoundedDrawable(ThemeHelper.withAlpha(accent, 42), 14f, c));
+        }
+        h.title.setTextColor(textPrimary);
+        h.desc.setTextColor(textSecondary);
+        h.latest.setTextColor(accent);
+        h.btnInfo.setColorFilter(accent);
+        h.btnDownload.setColorFilter(accent);
+        if (h.ivChevron != null) {
+            h.ivChevron.setColorFilter(textSecondary);
+        }
+    }
+
     @Override
-    public View getView(int pos, View convertView, ViewGroup parent) {
-        VH h;
+    public View getView(final int pos, View convertView, ViewGroup parent) {
+        final VH h;
 
         if (convertView == null) {
             convertView = LayoutInflater.from(c).inflate(R.layout.item_app, parent, false);
@@ -99,29 +243,15 @@ public class AppAdapter extends BaseAdapter {
         h.desc.setText(m.description);
         h.latest.setText("Terbaru: " + m.latest);
 
-        final int accent = ThemeHelper.getAccentColor(c);
-        final int cardBg = ThemeHelper.getCardColor(c);
-        final int textPrimary = ThemeHelper.getPrimaryTextColor(c);
-        final int textSecondary = ThemeHelper.getSecondaryTextColor(c);
-
-        if (h.cardContainer != null) {
-            h.cardContainer.setBackground(ThemeHelper.createRoundedDrawable(cardBg, 14f, c));
-        }
-        h.title.setTextColor(textPrimary);
-        h.desc.setTextColor(textSecondary);
-        h.latest.setTextColor(accent);
-        h.installed.setTextColor(accent);
-        h.btnInfo.setColorFilter(accent);
-        h.btnDownload.setColorFilter(accent);
+        applyThemeToCard(convertView);
 
         final boolean isExpanded = expandedPositions.contains(pos);
         if (h.expandDrawer != null) {
             h.expandDrawer.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
-            h.expandDrawer.setBackground(ThemeHelper.createBottomRoundedDrawable(ThemeHelper.withAlpha(accent, 42), 14f, c));
         }
         if (h.ivChevron != null) {
-            h.ivChevron.setImageResource(isExpanded ? R.drawable.ic_chevron_up : R.drawable.ic_chevron_down);
-            h.ivChevron.setColorFilter(textSecondary);
+            h.ivChevron.setImageResource(R.drawable.ic_chevron_down);
+            h.ivChevron.setRotation(isExpanded ? 180f : 0f);
         }
         if (h.rowHeader != null) {
             h.rowHeader.setOnClickListener(new View.OnClickListener() {
@@ -137,65 +267,42 @@ public class AppAdapter extends BaseAdapter {
                         h.expandDrawer.setVisibility(nowExp ? View.VISIBLE : View.GONE);
                     }
                     if (h.ivChevron != null) {
-                        h.ivChevron.setImageResource(nowExp ? R.drawable.ic_chevron_up : R.drawable.ic_chevron_down);
+                        h.ivChevron.animate()
+                                .rotation(nowExp ? 180f : 0f)
+                                .setDuration(160)
+                                .setInterpolator(new DecelerateInterpolator())
+                                .start();
                     }
                 }
             });
         }
 
-        h.icon.setImageDrawable(null);  
-        h.icon.setImageResource(0);  
-  
-        if (m.icon != null && m.icon.startsWith("http")) {  
-            new ImageLoader(h.icon).execute(m.icon);  
+        if (m.icon != null && m.icon.startsWith("http")) {
+            ImageLoader.load(h.icon, m.icon);
+        } else {
+            h.icon.setImageDrawable(null);
         }
 
+        updateCardStateSmooth(convertView, m, false);
+
+        /* Notifikasi Push Valora */
         String installedVersion = getInstalledVersion(m.packageName);
         String latestVersion = m.latest;
 
-        if (installedVersion == null) {
-            h.installed.setText("Tidak tersedia");
-            h.installed.setTextColor(Color.parseColor("#e61919"));
-        } else {
-            if (installedVersion.equals(latestVersion)) {
-                h.installed.setText("Terpasang");
-                h.installed.setTextColor(Color.parseColor("#4CAF50"));
-            } else {
-                h.installed.setText("Update tersedia");
-                h.installed.setTextColor(Color.parseColor("#F44336"));
-            }
-        }
-
-        /*
-        =========================================================
-        TAMBAHAN LOGIKA STATUS < (TANPA MERUBAH KODE LAIN)
-        =========================================================
-        */
         if (m.name != null && m.name.toLowerCase().contains("valora")) {
-
-            boolean allowNotification = true;
-
-            allowNotification = prefs.getBoolean("valora_push", false);
-
+            boolean allowNotification = prefs.getBoolean("valora_push", false);
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
 
             if (!allowNotification) {
-
                 if (nm != null) {
                     nm.cancel(m.name.hashCode());
                 }
-
             } else {
-
                 if (installedVersion != null && !installedVersion.equals(latestVersion)) {
-
                     if (nm != null) {
-
                         String CHANNEL_ID = "modwanz_push_channel";
-
                         android.app.Notification.Builder builder;
-
                         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
                             builder = new android.app.Notification.Builder(c, CHANNEL_ID);
                         } else {
@@ -212,41 +319,27 @@ public class AppAdapter extends BaseAdapter {
                                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
                         );
 
-                        android.app.Notification n =
-                                builder
-                                        .setContentTitle(m.name)
-                                        .setContentText("Update tersedia")
-                                        .setSmallIcon(R.drawable.ic_update)
-                                        .setAutoCancel(true)
-                                        .setContentIntent(pendingIntent)
-                                        .build();
+                        android.app.Notification n = builder
+                                .setContentTitle(m.name)
+                                .setContentText("Update tersedia")
+                                .setSmallIcon(R.drawable.ic_update)
+                                .setAutoCancel(true)
+                                .setContentIntent(pendingIntent)
+                                .build();
 
                         nm.notify(m.name.hashCode(), n);
                     }
-
                 }
-
             }
-        }
-
-        if (installedVersion != null) {
-            if (installedVersion.equals(latestVersion)) {
-                h.btnDownload.setImageResource(R.drawable.ic_uninstall);
-            } else {
-                h.btnDownload.setImageResource(R.drawable.ic_update);
-            }
-        } else {
-            h.btnDownload.setImageResource(R.drawable.ic_download);
         }
 
         h.btnDownload.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
+                animateIconTap(v);
                 String versionInstalled = getInstalledVersion(m.packageName);
 
                 if (versionInstalled != null && versionInstalled.equals(m.latest)) {
-
                     try {
                         Intent intent = new Intent(Intent.ACTION_DELETE);
                         intent.setData(Uri.parse("package:" + m.packageName));
@@ -276,275 +369,272 @@ public class AppAdapter extends BaseAdapter {
         h.btnInfo.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
-
+                animateIconTap(v);
                 if (m.infoKey == null || m.infoKey.trim().equals("")) {
                     Toast.makeText(c, "Info tidak tersedia", Toast.LENGTH_SHORT).show();
                     return;
                 }
 
                 new LoadInfoTask(c, m.infoKey)
-                        .execute("https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/crew.json");
+                        .executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR,
+                                "https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/crew.json");
             }
         });
 
         return convertView;
     }
-  
-  
-  
-private void showDownloadDialog(final String url, final String fileName, final String appName, final String iconUrl) {      
-  
-    if (currentDialog != null && currentDialog.isShowing()) {      
-        currentDialog.dismiss();      
-    }      
-  
-    AlertDialog.Builder b = new AlertDialog.Builder(c);      
-    View v = LayoutInflater.from(c).inflate(R.layout.dialog_download, null);      
-  
-    final TextView tvTitle = v.findViewById(R.id.tvTitle);      
-    final TextView tvStatus = v.findViewById(R.id.tvStatus);      
-    final ProgressBar pb = v.findViewById(R.id.progressBar);      
-    final TextView btnCancel = v.findViewById(R.id.btnCancel);      
-    final ImageView icon = v.findViewById(R.id.dialogIcon);      
-  
-    tvTitle.setText(appName);      
-    tvStatus.setText("Mengunduh...");      
-  
-    if (iconUrl != null && iconUrl.startsWith("http")) {      
-        new ImageLoader(icon).execute(iconUrl);      
-    }      
-  
-    b.setView(v);      
-    b.setCancelable(false);      
-  
-    final AlertDialog dialog = b.create();      
-    currentDialog = dialog;      
-  
-    dialog.setOnShowListener(new DialogInterface.OnShowListener() {      
-        @Override      
-        public void onShow(DialogInterface d) {      
-  
-            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);      
-  
-            int width = (int) (320 * c.getResources().getDisplayMetrics().density);      
-            dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);      
-        }      
-    });      
-  
-    dialog.show();      
-  
-    btnCancel.setOnClickListener(new View.OnClickListener() {      
-        @Override      
-        public void onClick(View view) {      
-            cancelDownload = true;      
-            dialog.dismiss();      
-        }      
-    });      
-  
-    new DownloadTask(url, fileName, pb, tvStatus, dialog).execute();      
-}      
-  
-class DownloadTask extends AsyncTask<Void, Integer, Boolean> {      
-  
-    String url, fileName;      
-    ProgressBar pb;      
-    TextView status;      
-    AlertDialog dialog;      
-  
-    public DownloadTask(String u, String f, ProgressBar p, TextView s, AlertDialog d) {      
-        url = u;      
-        fileName = f;      
-        pb = p;      
-        status = s;      
-        dialog = d;      
-    }      
-  
-    @Override      
-    protected Boolean doInBackground(Void... voids) {      
-        try {      
-  
-            URL u = new URL(url);      
-            HttpURLConnection ctn = (HttpURLConnection) u.openConnection();      
-            ctn.connect();      
-  
-            int fileLength = ctn.getContentLength();      
-  
-            InputStream is = new BufferedInputStream(ctn.getInputStream());      
-            File out = new File(c.getExternalFilesDir(null), fileName);      
-            FileOutputStream os = new FileOutputStream(out);      
-  
-            byte[] data = new byte[1024];      
-            long total = 0;      
-            int count;      
-  
-            cancelDownload = false;      
-  
-            while ((count = is.read(data)) != -1) {      
-  
-                if (cancelDownload) return false;      
-  
-                total += count;      
-                publishProgress((int) ((total * 100) / fileLength));      
-                os.write(data, 0, count);      
-            }      
-  
-            os.flush();      
-            os.close();      
-            is.close();      
-  
-            return true;      
-  
-        } catch (Exception e) {      
-            return false;      
-        }      
-    }      
-  
-    @Override      
-    protected void onProgressUpdate(Integer... values) {      
-        pb.setProgress(values[0]);      
-        status.setText("Mengunduh " + fileName + " (" + values[0] + "%)");      
-    }      
-  
-    @Override      
-    protected void onPostExecute(Boolean result) {      
-  
-        dialog.dismiss();      
-  
-        if (result) {      
-            Toast.makeText(c, "Download selesai", Toast.LENGTH_SHORT).show();      
-  
-            try {      
-                File file = new File(c.getExternalFilesDir(null), fileName);      
-                Uri uri = FileProvider.getUriForFile(      
-                        c,      
-                        c.getPackageName() + ".provider",      
-                        file      
-                );      
-  
-                Intent intent = new Intent(Intent.ACTION_VIEW);      
-                intent.setDataAndType(uri, "application/vnd.android.package-archive");      
-                intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);      
-                intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);      
-  
-                c.startActivity(intent);      
-  
-                notifyDataSetChanged();      
-  
-            } catch (Exception e) {      
-                Toast.makeText(c,      
-                        "Gagal membuka installer: " + e.getMessage(),      
-                        Toast.LENGTH_LONG).show();      
-            }      
-  
-        } else {      
-            Toast.makeText(c, "Gagal mengunduh", Toast.LENGTH_SHORT).show();      
-        }      
-    }      
-}      
-  
-private class LoadInfoTask extends AsyncTask<String, Void, JSONObject> {      
-  
-    Context ctx;      
-    String key;      
-  
-    public LoadInfoTask(Context c, String k) {      
-        ctx = c;      
-        key = k;      
-    }      
-  
-    @Override      
-    protected JSONObject doInBackground(String... urls) {      
-        try {      
-            URL url = new URL(urls[0]);      
-            HttpURLConnection h = (HttpURLConnection) url.openConnection();      
-            h.setConnectTimeout(10000);      
-            h.setReadTimeout(10000);      
-  
-            BufferedReader br = new BufferedReader(      
-                    new InputStreamReader(h.getInputStream())      
-            );      
-  
-            StringBuilder sb = new StringBuilder();      
-            String line;      
-  
-            while ((line = br.readLine()) != null) sb.append(line);      
-            br.close();      
-  
-            JSONObject root = new JSONObject(sb.toString());      
-  
-            if (root.has("apps")) {      
-                JSONArray arr = root.getJSONArray("apps");      
-  
-                for (int i = 0; i < arr.length(); i++) {      
-                    JSONObject o = arr.getJSONObject(i);      
-  
-                    if (o.optString("infoKey", "").equals(key)) {      
-                        return o;      
-                    }      
-                }      
-            }      
-  
-            return null;      
-  
-        } catch (Exception e) {      
-            return null;      
-        }      
-    }      
-  
-    @Override      
-    protected void onPostExecute(JSONObject o) {      
-  
-        if (o == null) {      
-            Toast.makeText(ctx, "Info tidak tersedia", Toast.LENGTH_SHORT).show();      
-            return;      
-        }      
-  
-        try {      
-            AlertDialog.Builder b = new AlertDialog.Builder(ctx);      
-  
-            View v = LayoutInflater.from(ctx).inflate(R.layout.dialog_info, null);      
-  
-            TextView title = v.findViewById(R.id.info_title);      
-            TextView msg   = v.findViewById(R.id.info_message);      
-            ImageView img  = v.findViewById(R.id.info_icon);      
-  
-            title.setText(o.optString("name", "Info"));      
-            msg.setText(o.optString("changelog", "Tidak ada info"));      
-  
-            if (o.optString("icon").startsWith("http")) {      
-                new ImageLoader(img).execute(o.optString("icon"));      
-            }      
-  
-            b.setView(v);      
-  
-            final AlertDialog dialog = b.create();      
-  
-            dialog.setOnShowListener(new DialogInterface.OnShowListener() {      
-                @Override      
-                public void onShow(DialogInterface d) {      
-  
-                    dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);      
-  
-                    int width = (int) (320 * ctx.getResources().getDisplayMetrics().density);      
-                    dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);      
-                }      
-            });      
-  
-            dialog.show();      
-  
-            v.findViewById(R.id.info_ok).setOnClickListener(new View.OnClickListener() {      
-                @Override      
-                public void onClick(View view) {      
-                    dialog.dismiss();      
-                }      
-            });      
-  
-        } catch (Exception e) {      
-            Toast.makeText(ctx,      
-                    "Gagal parsing info: " + e.getMessage(),      
-                    Toast.LENGTH_LONG).show();      
-        }      
-    }      
-}
 
+    private void showDownloadDialog(final String url, final String fileName, final String appName, final String iconUrl) {
+        if (currentDialog != null && currentDialog.isShowing()) {
+            currentDialog.dismiss();
+        }
+
+        AlertDialog.Builder b = new AlertDialog.Builder(c);
+        View v = LayoutInflater.from(c).inflate(R.layout.dialog_download, null);
+
+        final TextView tvTitle = v.findViewById(R.id.tvTitle);
+        final TextView tvStatus = v.findViewById(R.id.tvStatus);
+        final ProgressBar pb = v.findViewById(R.id.progressBar);
+        final TextView btnCancel = v.findViewById(R.id.btnCancel);
+        final ImageView icon = v.findViewById(R.id.dialogIcon);
+
+        tvTitle.setText(appName);
+        tvStatus.setText("Mengunduh...");
+
+        if (iconUrl != null && iconUrl.startsWith("http")) {
+            ImageLoader.load(icon, iconUrl);
+        }
+
+        b.setView(v);
+        b.setCancelable(false);
+
+        final AlertDialog dialog = b.create();
+        currentDialog = dialog;
+
+        dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+            @Override
+            public void onShow(DialogInterface d) {
+                if (dialog.getWindow() != null) {
+                    dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                    int width = (int) (320 * c.getResources().getDisplayMetrics().density);
+                    dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+                }
+            }
+        });
+
+        dialog.show();
+
+        btnCancel.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View view) {
+                cancelDownload = true;
+                dialog.dismiss();
+            }
+        });
+
+        new DownloadTask(url, fileName, pb, tvStatus, dialog)
+                .executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR);
+    }
+
+    class DownloadTask extends AsyncTask<Void, Integer, Boolean> {
+
+        String url, fileName;
+        ProgressBar pb;
+        TextView status;
+        AlertDialog dialog;
+
+        public DownloadTask(String u, String f, ProgressBar p, TextView s, AlertDialog d) {
+            url = u;
+            fileName = f;
+            pb = p;
+            status = s;
+            dialog = d;
+        }
+
+        @Override
+        protected Boolean doInBackground(Void... voids) {
+            HttpURLConnection ctn = null;
+            InputStream is = null;
+            FileOutputStream os = null;
+            try {
+                URL u = new URL(url);
+                ctn = (HttpURLConnection) u.openConnection();
+                ctn.setConnectTimeout(10000);
+                ctn.setReadTimeout(15000);
+                ctn.connect();
+
+                int fileLength = ctn.getContentLength();
+
+                is = new BufferedInputStream(ctn.getInputStream());
+                File out = new File(c.getExternalFilesDir(null), fileName);
+                os = new FileOutputStream(out);
+
+                byte[] buffer = new byte[8192];
+                long total = 0;
+                int count;
+                int lastProgress = -1;
+
+                cancelDownload = false;
+
+                while ((count = is.read(buffer)) != -1) {
+                    if (cancelDownload) return false;
+
+                    total += count;
+                    os.write(buffer, 0, count);
+
+                    if (fileLength > 0) {
+                        int progress = (int) ((total * 100) / fileLength);
+                        if (progress != lastProgress) {
+                            lastProgress = progress;
+                            publishProgress(progress);
+                        }
+                    }
+                }
+
+                os.flush();
+                return true;
+            } catch (Exception e) {
+                return false;
+            } finally {
+                try { if (os != null) os.close(); } catch (Exception ignored) {}
+                try { if (is != null) is.close(); } catch (Exception ignored) {}
+                try { if (ctn != null) ctn.disconnect(); } catch (Exception ignored) {}
+            }
+        }
+
+        @Override
+        protected void onProgressUpdate(Integer... values) {
+            pb.setProgress(values[0]);
+            status.setText("Mengunduh " + fileName + " (" + values[0] + "%)");
+        }
+
+        @Override
+        protected void onPostExecute(Boolean result) {
+            try {
+                if (dialog != null && dialog.isShowing()) dialog.dismiss();
+            } catch (Exception ignored) {}
+
+            if (result) {
+                Toast.makeText(c, "Download selesai", Toast.LENGTH_SHORT).show();
+                try {
+                    File file = new File(c.getExternalFilesDir(null), fileName);
+                    Uri uri = FileProvider.getUriForFile(
+                            c,
+                            c.getPackageName() + ".provider",
+                            file
+                    );
+
+                    Intent intent = new Intent(Intent.ACTION_VIEW);
+                    intent.setDataAndType(uri, "application/vnd.android.package-archive");
+                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                    intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+
+                    c.startActivity(intent);
+                    notifyDataSetChanged();
+                } catch (Exception e) {
+                    Toast.makeText(c,
+                            "Gagal membuka installer: " + e.getMessage(),
+                            Toast.LENGTH_LONG).show();
+                }
+            } else if (!cancelDownload) {
+                Toast.makeText(c, "Gagal mengunduh", Toast.LENGTH_SHORT).show();
+            }
+        }
+    }
+
+    private class LoadInfoTask extends AsyncTask<String, Void, JSONObject> {
+
+        Context ctx;
+        String key;
+
+        public LoadInfoTask(Context c, String k) {
+            ctx = c;
+            key = k;
+        }
+
+        @Override
+        protected JSONObject doInBackground(String... urls) {
+            HttpURLConnection h = null;
+            BufferedReader br = null;
+            try {
+                URL url = new URL(urls[0]);
+                h = (HttpURLConnection) url.openConnection();
+                h.setConnectTimeout(8000);
+                h.setReadTimeout(8000);
+
+                br = new BufferedReader(new InputStreamReader(h.getInputStream(), "UTF-8"));
+                StringBuilder sb = new StringBuilder();
+                String line;
+                while ((line = br.readLine()) != null) sb.append(line);
+
+                JSONObject root = new JSONObject(sb.toString());
+                if (root.has("apps")) {
+                    JSONArray arr = root.getJSONArray("apps");
+                    for (int i = 0; i < arr.length(); i++) {
+                        JSONObject o = arr.getJSONObject(i);
+                        if (o.optString("infoKey", "").equals(key)) {
+                            return o;
+                        }
+                    }
+                }
+                return null;
+            } catch (Exception e) {
+                return null;
+            } finally {
+                try { if (br != null) br.close(); } catch (Exception ignored) {}
+                try { if (h != null) h.disconnect(); } catch (Exception ignored) {}
+            }
+        }
+
+        @Override
+        protected void onPostExecute(JSONObject o) {
+            if (o == null) {
+                Toast.makeText(ctx, "Info tidak tersedia", Toast.LENGTH_SHORT).show();
+                return;
+            }
+
+            try {
+                AlertDialog.Builder b = new AlertDialog.Builder(ctx);
+                View v = LayoutInflater.from(ctx).inflate(R.layout.dialog_info, null);
+
+                TextView title = v.findViewById(R.id.info_title);
+                TextView msg   = v.findViewById(R.id.info_message);
+                ImageView img  = v.findViewById(R.id.info_icon);
+
+                title.setText(o.optString("name", "Info"));
+                msg.setText(o.optString("changelog", "Tidak ada info"));
+
+                if (o.optString("icon").startsWith("http")) {
+                    ImageLoader.load(img, o.optString("icon"));
+                }
+
+                b.setView(v);
+                final AlertDialog dialog = b.create();
+
+                dialog.setOnShowListener(new DialogInterface.OnShowListener() {
+                    @Override
+                    public void onShow(DialogInterface d) {
+                        if (dialog.getWindow() != null) {
+                            dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+                            int width = (int) (320 * ctx.getResources().getDisplayMetrics().density);
+                            dialog.getWindow().setLayout(width, ViewGroup.LayoutParams.WRAP_CONTENT);
+                        }
+                    }
+                });
+
+                dialog.show();
+
+                v.findViewById(R.id.info_ok).setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View view) {
+                        dialog.dismiss();
+                    }
+                });
+            } catch (Exception e) {
+                Toast.makeText(ctx,
+                        "Gagal parsing info: " + e.getMessage(),
+                        Toast.LENGTH_LONG).show();
+            }
+        }
+    }
 }

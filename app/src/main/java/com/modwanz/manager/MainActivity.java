@@ -2,12 +2,16 @@ package com.modwanz.manager;
 
 import android.app.Activity;
 import android.app.AlertDialog;
-import android.content.SharedPreferences;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
+import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.widget.ListView;
 import android.widget.LinearLayout;
 import android.widget.ImageView;
+import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.PopupMenu;
 import android.os.AsyncTask;
@@ -21,14 +25,14 @@ import android.view.MenuItem;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.core.content.FileProvider;
 
-import android.graphics.Color;
-import android.widget.AbsListView;
 import android.view.View;
 
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.BufferedReader;
 import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
@@ -38,7 +42,6 @@ import java.io.FileOutputStream;
 import android.net.Uri;
 import android.app.ProgressDialog;
 
-/* TAMBAHAN IMPORT UNTUK IZIN NOTIFIKASI */
 import android.Manifest;
 import android.os.Build;
 import androidx.core.app.ActivityCompat;
@@ -47,10 +50,13 @@ import androidx.core.content.ContextCompat;
 public class MainActivity extends Activity {
 
 	ListView listView;
+	ScrollView mainScroll;
 	AppAdapter adapter;
 	ArrayList<AppModel> list = new ArrayList<>();
 
 	SwipeRefreshLayout swipeRefresh;
+	private BroadcastReceiver packageReceiver;
+	private boolean isPackageReceiverRegistered = false;
 
 	private static final String PREF_NAME = "modwanz_pref";
 	private static final String KEY_FIRST = "first_open";
@@ -60,116 +66,92 @@ public class MainActivity extends Activity {
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
-
 		setTheme(android.R.style.Theme_DeviceDefault_NoActionBar);
-
 		super.onCreate(savedInstanceState);
-		
+
 		setContentView(R.layout.activity_main);
-		setupReferenceLayoutUI();
-
-
-		/* TAMBAHAN: MINTA IZIN NOTIFIKASI */
-		requestNotificationPermission();
 
 		listView = (ListView) findViewById(R.id.listApps);
-
-		listView.setVerticalScrollBarEnabled(false);
-		listView.setHorizontalScrollBarEnabled(false);
-		listView.setOverScrollMode(ListView.OVER_SCROLL_NEVER);
-		listView.setDivider(null);
-		listView.setDividerHeight(0);
-		listView.setFastScrollEnabled(false);
-		listView.setScrollingCacheEnabled(false);
-
+		mainScroll = (ScrollView) findViewById(R.id.mainScroll);
 		swipeRefresh = (SwipeRefreshLayout) findViewById(R.id.swipeRefresh);
 
-		swipeRefresh.setOnChildScrollUpCallback(new SwipeRefreshLayout.OnChildScrollUpCallback() {
-			@Override
-			public boolean canChildScrollUp(SwipeRefreshLayout parent, View child) {
+		setupReferenceLayoutUI();
+		requestNotificationPermission();
 
-				if (listView == null) return false;
-
-				if (listView.getFirstVisiblePosition() > 0) return true;
-
-				View firstChild = listView.getChildAt(0);
-
-				if (firstChild == null) return false;
-
-				return firstChild.getTop() < 0;
-			}
-		});
-
-		listView.setOnScrollListener(new AbsListView.OnScrollListener() {
-
-			@Override
-			public void onScrollStateChanged(AbsListView view, int scrollState) {}
-
-			@Override
-			public void onScroll(AbsListView view, int firstVisibleItem,
-								 int visibleItemCount, int totalItemCount) {
-
-				boolean enable = false;
-
-				if (listView != null && listView.getChildCount() > 0) {
-
-					boolean firstItemVisible = firstVisibleItem == 0;
-					boolean topOfFirstItemVisible = listView.getChildAt(0).getTop() == 0;
-
-					enable = firstItemVisible && topOfFirstItemVisible;
+		if (swipeRefresh != null) {
+			swipeRefresh.setOnChildScrollUpCallback(new SwipeRefreshLayout.OnChildScrollUpCallback() {
+				@Override
+				public boolean canChildScrollUp(SwipeRefreshLayout parent, View child) {
+					return mainScroll != null && mainScroll.getScrollY() > 0;
 				}
+			});
 
-				swipeRefresh.setEnabled(enable);
-			}
-		});
+			swipeRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
+				@Override
+				public void onRefresh() {
+					refreshInstalledStatesSmooth(null, true);
+					new LoadJSON().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, JSON_URL);
+				}
+			});
+		}
 
 		adapter = new AppAdapter(this, list);
-		listView.setAdapter(adapter);
+		if (listView != null) {
+			listView.setAdapter(adapter);
+		}
 
+		registerPackageChangeReceiver();
 		showWelcomeDialog();
 
-		swipeRefresh.setOnRefreshListener(new SwipeRefreshLayout.OnRefreshListener() {
-			@Override
-			public void onRefresh() {
-				new LoadJSON().execute(JSON_URL);
-			}
-		});
-
-		swipeRefresh.setColorSchemeResources(
-			android.R.color.holo_blue_bright,
-			android.R.color.holo_blue_light,
-			android.R.color.holo_blue_dark
-		);
-
-		swipeRefresh.setProgressBackgroundColorSchemeColor(Color.TRANSPARENT);
-
-		new LoadJSON().execute(JSON_URL);
-
-		String openApp = getIntent().getStringExtra("open_app");
-
-		if (openApp != null && adapter != null) {
-
-			for (int i = 0; i < list.size(); i++) {
-
-				if (list.get(i).name.equalsIgnoreCase(openApp)) {
-
-					listView.smoothScrollToPosition(i);
-					break;
-				}
-			}
-		}
+		new LoadJSON().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, JSON_URL);
 	}
 
-	/* TAMBAHAN METHOD IZIN NOTIFIKASI */
+	private void registerPackageChangeReceiver() {
+		if (isPackageReceiverRegistered) return;
+		packageReceiver = new BroadcastReceiver() {
+			@Override
+			public void onReceive(Context context, Intent intent) {
+				if (intent == null) return;
+				final String changedPkg = (intent.getData() != null)
+						? intent.getData().getSchemeSpecificPart()
+						: null;
+				runOnUiThread(new Runnable() {
+					@Override
+					public void run() {
+						refreshInstalledStatesSmooth(changedPkg, true);
+					}
+				});
+			}
+		};
+
+		IntentFilter filter = new IntentFilter();
+		filter.addAction(Intent.ACTION_PACKAGE_REMOVED);
+		filter.addAction(Intent.ACTION_PACKAGE_ADDED);
+		filter.addAction(Intent.ACTION_PACKAGE_REPLACED);
+		filter.addAction(Intent.ACTION_PACKAGE_CHANGED);
+		filter.addDataScheme("package");
+
+		registerReceiver(packageReceiver, filter);
+		isPackageReceiverRegistered = true;
+	}
+
+	@Override
+	protected void onDestroy() {
+		if (isPackageReceiverRegistered && packageReceiver != null) {
+			try {
+				unregisterReceiver(packageReceiver);
+			} catch (Exception ignored) {}
+			isPackageReceiverRegistered = false;
+		}
+		super.onDestroy();
+	}
+
 	private void requestNotificationPermission() {
-
 		if (Build.VERSION.SDK_INT >= 33) {
-
 			if (ContextCompat.checkSelfPermission(
 				this,
 				Manifest.permission.POST_NOTIFICATIONS
 			) != PackageManager.PERMISSION_GRANTED) {
-
 				ActivityCompat.requestPermissions(
 					this,
 					new String[]{Manifest.permission.POST_NOTIFICATIONS},
@@ -180,12 +162,10 @@ public class MainActivity extends Activity {
 	}
 
 	private void showWelcomeDialog() {
-
 		SharedPreferences prefs = getSharedPreferences(PREF_NAME, MODE_PRIVATE);
 		boolean first = prefs.getBoolean(KEY_FIRST, true);
 
 		if (first) {
-
 			new AlertDialog.Builder(this)
 				.setTitle("Selamat datang")
 				.setMessage("Pastikan Anda mengunduh aplikasi ini dari modwanz.blogspot.com, server Discord Modwanz, atau Modwanz GitHub.")
@@ -211,26 +191,19 @@ public class MainActivity extends Activity {
 
 	@Override
 	public boolean onOptionsItemSelected(MenuItem item) {
-
 		switch (item.getItemId()) {
-
 			case R.id.menu_settings:
 				Intent s = new Intent(MainActivity.this, SettingsActivity.class);
 				startActivity(s);
 				return true;
 
 			case R.id.menu_update:
-
 				Toast.makeText(this, "Memeriksa pembaruan...", Toast.LENGTH_SHORT).show();
-
-				new CheckManagerUpdate().execute(UPDATE_JSON);
-
+				new CheckManagerUpdate().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, UPDATE_JSON);
 				if (swipeRefresh != null) {
 					swipeRefresh.setRefreshing(true);
 				}
-
-				new LoadJSON().execute(JSON_URL);
-
+				new LoadJSON().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, JSON_URL);
 				return true;
 
 			case R.id.menu_about:
@@ -239,11 +212,9 @@ public class MainActivity extends Activity {
 				return true;
 
 			case R.id.menu_logs:
-
 				Toast.makeText(this, "Menampilkan logs...", Toast.LENGTH_SHORT).show();
 				Intent logsIntent = new Intent(MainActivity.this, LogsActivity.class);
 				startActivity(logsIntent);
-
 				return true;
 
 			default:
@@ -252,32 +223,24 @@ public class MainActivity extends Activity {
 	}
 
 	private String getInstalledVersion(String pkg) {
-
 		try {
-			return getPackageManager().getPackageInfo(pkg,0).versionName;
+			return getPackageManager().getPackageInfo(pkg, 0).versionName;
 		} catch (Exception e) {
 			return null;
 		}
 	}
 
 	private void checkAppUpdatesForNotification() {
-
 		for (AppModel m : list) {
-
 			String installed = getInstalledVersion(m.packageName);
-
 			UpdateNotifier.check(this, m, installed);
 		}
 	}
 
-	/* SELURUH KODE ASLI DI BAWAH TETAP SAMA */
-
 	class DownloadAPK extends AsyncTask<String, Integer, File> {
-
 		ProgressDialog dialog;
 
 		protected void onPreExecute() {
-
 			dialog = new ProgressDialog(MainActivity.this);
 			dialog.setTitle("Mengunduh Update");
 			dialog.setMessage("Sedang mendownload...");
@@ -288,44 +251,46 @@ public class MainActivity extends Activity {
 		}
 
 		protected File doInBackground(String... urls) {
-
+			HttpURLConnection c = null;
+			InputStream is = null;
+			FileOutputStream fos = null;
 			try {
-
 				URL url = new URL(urls[0]);
-				HttpURLConnection c = (HttpURLConnection) url.openConnection();
+				c = (HttpURLConnection) url.openConnection();
+				c.setConnectTimeout(10000);
+				c.setReadTimeout(15000);
 				c.connect();
 
 				int length = c.getContentLength();
 				if (length <= 0) length = 1;
 
-				InputStream is = c.getInputStream();
-
+				is = c.getInputStream();
 				File file = new File(getExternalFilesDir(null), "update.apk");
-				FileOutputStream fos = new FileOutputStream(file);
+				fos = new FileOutputStream(file);
 
-				byte[] buffer = new byte[4096];
+				byte[] buffer = new byte[8192];
 				int len;
 				long total = 0;
+				int lastProgress = -1;
 
 				while ((len = is.read(buffer)) != -1) {
-
 					total += len;
-
-					int progress = (int) ((total * 100) / length);
-					publishProgress(progress);
-
 					fos.write(buffer, 0, len);
+					int progress = (int) ((total * 100) / length);
+					if (progress != lastProgress) {
+						lastProgress = progress;
+						publishProgress(progress);
+					}
 				}
-
-				fos.close();
-				is.close();
-
+				fos.flush();
 				return file;
-
 			} catch (Exception e) {
-
 				e.printStackTrace();
 				return null;
+			} finally {
+				try { if (fos != null) fos.close(); } catch (Exception ignored) {}
+				try { if (is != null) is.close(); } catch (Exception ignored) {}
+				try { if (c != null) c.disconnect(); } catch (Exception ignored) {}
 			}
 		}
 
@@ -334,24 +299,17 @@ public class MainActivity extends Activity {
 		}
 
 		protected void onPostExecute(File file) {
-
 			dialog.dismiss();
-
 			if (file != null && file.exists()) {
-
 				installAPK(file);
-
 			} else {
-
 				Toast.makeText(MainActivity.this, "Download gagal", Toast.LENGTH_LONG).show();
 			}
 		}
 	}
 
 	private void installAPK(File file) {
-
 		try {
-
 			Uri uri = FileProvider.getUriForFile(
 				this,
 				getPackageName() + ".provider",
@@ -364,9 +322,7 @@ public class MainActivity extends Activity {
 			intent.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
 
 			startActivity(intent);
-
 		} catch (Exception e) {
-
 			Toast.makeText(this, "Tidak dapat membuka installer APK", Toast.LENGTH_LONG).show();
 			e.printStackTrace();
 		}
@@ -374,29 +330,30 @@ public class MainActivity extends Activity {
 
 	class CheckManagerUpdate extends AsyncTask<String, Void, String> {
 		protected String doInBackground(String... urls) {
+			HttpURLConnection c = null;
+			BufferedReader br = null;
 			try {
 				URL url = new URL(urls[0]);
-				HttpURLConnection c = (HttpURLConnection) url.openConnection();
-				c.connect();
-				InputStream is = c.getInputStream();
+				c = (HttpURLConnection) url.openConnection();
+				c.setConnectTimeout(8000);
+				c.setReadTimeout(8000);
+				br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
 				StringBuilder sb = new StringBuilder();
-				int b;
-				while ((b = is.read()) != -1) sb.append((char) b);
-				is.close();
+				String line;
+				while ((line = br.readLine()) != null) sb.append(line);
 				return sb.toString();
 			} catch (Exception e) {
 				return null;
+			} finally {
+				try { if (br != null) br.close(); } catch (Exception ignored) {}
+				try { if (c != null) c.disconnect(); } catch (Exception ignored) {}
 			}
 		}
 
 		protected void onPostExecute(String json) {
-
 			if (json == null) return;
-
 			try {
-
 				JSONObject o = new JSONObject(json);
-
 				boolean enableUpdate = o.getBoolean("enableUpdate");
 				String title = o.getString("title");
 				int serverVersion = o.getInt("versionCode");
@@ -407,93 +364,75 @@ public class MainActivity extends Activity {
 					getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
 
 				if (enableUpdate && serverVersion != currentVersion) {
-
 					new AlertDialog.Builder(MainActivity.this)
 						.setTitle(title)
 						.setMessage(changelog)
 						.setPositiveButton("Update", new android.content.DialogInterface.OnClickListener() {
 							public void onClick(android.content.DialogInterface d, int w) {
-
-								new DownloadAPK().execute(apk);
-
+								new DownloadAPK().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, apk);
 							}
 						})
 						.setNegativeButton("Close", null)
 						.show();
-
 				} else {
-
 					new AlertDialog.Builder(MainActivity.this)
 						.setTitle("Modwanz Manager")
 						.setMessage("Anda telah menggunakan versi terbaru aplikasi.")
 						.setPositiveButton("OK", null)
 						.show();
 				}
-
 			} catch (Exception e) {
-
 				e.printStackTrace();
 			}
 		}
 	}
 
 	class LoadJSON extends AsyncTask<String, Void, String> {
-
 		protected String doInBackground(String... urls) {
-
+			HttpURLConnection c = null;
+			BufferedReader br = null;
 			try {
-
 				URL url = new URL(urls[0]);
-				HttpURLConnection c = (HttpURLConnection) url.openConnection();
-				c.connect();
-
-				InputStream is = c.getInputStream();
-
+				c = (HttpURLConnection) url.openConnection();
+				c.setConnectTimeout(8000);
+				c.setReadTimeout(8000);
+				br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
 				StringBuilder sb = new StringBuilder();
-
-				int b;
-				while ((b = is.read()) != -1) {
-					sb.append((char) b);
+				String line;
+				while ((line = br.readLine()) != null) {
+					sb.append(line);
 				}
-
-				is.close();
-
 				return sb.toString();
-
 			} catch (Exception e) {
-
 				return null;
+			} finally {
+				try { if (br != null) br.close(); } catch (Exception ignored) {}
+				try { if (c != null) c.disconnect(); } catch (Exception ignored) {}
 			}
 		}
 
 		protected void onPostExecute(String json) {
-
 			if (swipeRefresh != null) {
 				swipeRefresh.setRefreshing(false);
 			}
 
-            if (json == null) {
-                Toast.makeText(MainActivity.this, "Gagal memuat JSON!", Toast.LENGTH_LONG).show();
-                return;
-            }
+			if (json == null) {
+				Toast.makeText(MainActivity.this, "Gagal memuat data!", Toast.LENGTH_SHORT).show();
+				return;
+			}
 
 			try {
-
 				JSONObject root = new JSONObject(json);
-
-                if (!root.has("apps")) {
-                    Toast.makeText(MainActivity.this, "JSON tidak mengandung 'apps'", Toast.LENGTH_LONG).show();
-                    return;
-                }
+				if (!root.has("apps")) {
+					Toast.makeText(MainActivity.this, "JSON tidak mengandung 'apps'", Toast.LENGTH_SHORT).show();
+					return;
+				}
 
 				JSONArray arr = root.getJSONArray("apps");
-
 				list.clear();
 
 				for (int i = 0; i < arr.length(); i++) {
-
 					JSONObject o = arr.getJSONObject(i);
-
 					AppModel m = new AppModel(
 						o.getString("name"),
 						o.getString("description"),
@@ -504,17 +443,13 @@ public class MainActivity extends Activity {
 						o.getString("packageName"),
 						o.getString("infoKey")
 					);
-
 					list.add(m);
 				}
 
 				adapter.notifyDataSetChanged();
-			renderAppsAccordion();
-
+				renderAppsAccordion();
 				checkAppUpdatesForNotification();
-
 			} catch (Exception e) {
-
 				Log.e("JSON", e.toString());
 			}
 		}
@@ -524,7 +459,29 @@ public class MainActivity extends Activity {
 	protected void onResume() {
 		super.onResume();
 		applyThemeColors();
-		renderAppsAccordion();
+		LinearLayout container = findViewById(R.id.appsContainer);
+		if (container != null && adapter != null && container.getChildCount() == list.size() && !list.isEmpty()) {
+			for (int i = 0; i < container.getChildCount(); i++) {
+				View child = container.getChildAt(i);
+				adapter.applyThemeToCard(child);
+				adapter.updateCardStateSmooth(child, list.get(i), true);
+			}
+		} else {
+			renderAppsAccordion();
+		}
+	}
+
+	private void refreshInstalledStatesSmooth(String changedPkg, boolean animate) {
+		LinearLayout container = findViewById(R.id.appsContainer);
+		if (container == null || adapter == null || list.isEmpty()) return;
+
+		int count = Math.min(container.getChildCount(), list.size());
+		for (int i = 0; i < count; i++) {
+			AppModel m = list.get(i);
+			if (changedPkg == null || (m.packageName != null && m.packageName.equals(changedPkg))) {
+				adapter.updateCardStateSmooth(container.getChildAt(i), m, animate);
+			}
+		}
 	}
 
 	private void setupReferenceLayoutUI() {
@@ -549,7 +506,7 @@ public class MainActivity extends Activity {
 		bindLink(R.id.cardSupport1, "https://modwanz.blogspot.com");
 		bindLink(R.id.cardSupport2, "https://github.com/modwanz-ux/manager");
 		bindLink(R.id.tileInstagram, "https://instagram.com/modwanz");
-								bindLink(R.id.tileTelegram, "https://t.me/modwanz");
+		bindLink(R.id.tileTelegram, "https://t.me/modwanz");
 		bindLink(R.id.tileWhatsapp, "https://whatsapp.com/channel/0029VbCTXxT0VycBrYm8cN3m");
 		bindLink(R.id.tileFacebook, "https://facebook.com/modwanz");
 
@@ -599,11 +556,6 @@ public class MainActivity extends Activity {
 			if (tile != null) tile.setBackground(ThemeHelper.createRoundedDrawable(card, 14f, this));
 		}
 
-		TextView s1 = findViewById(R.id.tvSupport1);
-		TextView s2 = findViewById(R.id.tvSupport2);
-		if (s1 != null) s1.setTextColor(primaryTxt);
-		if (s2 != null) s2.setTextColor(primaryTxt);
-
 		ImageView iv1 = findViewById(R.id.ivSupport1);
 		ImageView iv2 = findViewById(R.id.ivSupport2);
 		if (iv1 != null) iv1.setColorFilter(primaryTxt);
@@ -611,6 +563,7 @@ public class MainActivity extends Activity {
 
 		if (swipeRefresh != null) {
 			swipeRefresh.setColorSchemeColors(accent);
+			swipeRefresh.setProgressBackgroundColorSchemeColor(card);
 		}
 	}
 
@@ -623,5 +576,4 @@ public class MainActivity extends Activity {
 			container.addView(itemView);
 		}
 	}
-
 }
