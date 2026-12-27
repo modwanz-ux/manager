@@ -353,8 +353,11 @@ public class MainActivity extends Activity {
 			HttpURLConnection c = null;
 			BufferedReader br = null;
 			try {
-				URL url = new URL(urls[0]);
+				String sep = urls[0].contains("?") ? "&" : "?";
+				URL url = new URL(urls[0] + sep + "t=" + System.currentTimeMillis());
 				c = (HttpURLConnection) url.openConnection();
+				c.setUseCaches(false);
+				c.setRequestProperty("Cache-Control", "no-cache");
 				c.setConnectTimeout(8000);
 				c.setReadTimeout(8000);
 				br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
@@ -412,8 +415,11 @@ public class MainActivity extends Activity {
 			HttpURLConnection c = null;
 			BufferedReader br = null;
 			try {
-				URL url = new URL(urls[0]);
+				String sep = urls[0].contains("?") ? "&" : "?";
+				URL url = new URL(urls[0] + sep + "t=" + System.currentTimeMillis());
 				c = (HttpURLConnection) url.openConnection();
+				c.setUseCaches(false);
+				c.setRequestProperty("Cache-Control", "no-cache");
 				c.setConnectTimeout(8000);
 				c.setReadTimeout(8000);
 				br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
