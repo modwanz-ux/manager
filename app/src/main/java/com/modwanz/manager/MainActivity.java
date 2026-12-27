@@ -105,6 +105,7 @@ public class MainActivity extends Activity {
 		showWelcomeDialog();
 
 		new LoadJSON().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, JSON_URL);
+		new CheckManagerUpdate(true).executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, UPDATE_JSON);
 	}
 
 	private void registerPackageChangeReceiver() {
@@ -345,6 +346,9 @@ public class MainActivity extends Activity {
 	}
 
 	class CheckManagerUpdate extends AsyncTask<String, Void, String> {
+		boolean silent = false;
+		CheckManagerUpdate() {}
+		CheckManagerUpdate(boolean silent) { this.silent = silent; }
 		protected String doInBackground(String... urls) {
 			HttpURLConnection c = null;
 			BufferedReader br = null;
@@ -390,7 +394,7 @@ public class MainActivity extends Activity {
 						})
 						.setNegativeButton(LangHelper.t(MainActivity.this, "Tutup", "Close"), null)
 						.show();
-				} else {
+				} else if (!silent) {
 					new AlertDialog.Builder(MainActivity.this, ThemeHelper.getDialogTheme(MainActivity.this))
 						.setTitle("Modwanz Manager")
 						.setMessage(LangHelper.t(MainActivity.this, "Anda telah menggunakan versi terbaru aplikasi.", "You are already using the latest version."))
