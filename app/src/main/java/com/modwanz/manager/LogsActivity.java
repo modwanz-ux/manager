@@ -141,7 +141,7 @@ public class LogsActivity extends Activity {
     }
 
     private void openGithub() {
-        LinkHelper.openUrl(this, "https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/LICENSE");
+        LinkHelper.openUrl(this, "https://github.com/modwanz-ux/manager/blob/main/LICENSE");
     }
 
     public void openTwitter(View v) { LinkHelper.openUrl(this, "https://x.com/modwanz"); }

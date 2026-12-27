@@ -62,8 +62,8 @@ public class MainActivity extends Activity {
 	private static final String PREF_NAME = "modwanz_pref";
 	private static final String KEY_FIRST = "first_open";
 
-	String JSON_URL = "https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/crew.json";
-	String UPDATE_JSON = "https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/update.json";
+	String JSON_URL = "https://raw.githubusercontent.com/modwanz-ux/manager/refs/heads/main/crew.json";
+	String UPDATE_JSON = "https://raw.githubusercontent.com/modwanz-ux/manager/refs/heads/main/update.json";
 
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {

@@ -455,7 +455,7 @@ public class AppAdapter extends BaseAdapter {
 
                 new LoadInfoTask(c, m.infoKey)
                         .executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR,
-                                "https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/crew.json");
+                                "https://raw.githubusercontent.com/modwanz-ux/manager/refs/heads/main/crew.json");
             }
         });
 
