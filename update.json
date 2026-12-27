@@ -1,8 +1,8 @@
 {
   "enableUpdate": true,
-  "title": "Update Available v1.1",
-  "versionCode": 2,
-  "versionName": "1.1 - ridwanz",
-  "changelog": "- Bug fix\n- Bumped base\n- UI improvement",
-  "download": "https://github.com/modwanz/modwanz.apk/releases/download/v1.1/Modwanz_1.1.-.ridwanz.apk"
+  "title": "Update Tersedia v2.0",
+  "versionCode": 11,
+  "versionName": "2.0 - ridwanz",
+  "changelog": "- Perbaikan bug\n- Peningkatan performa",
+  "download": "https://github.com/modwanz-ux/manager/releases/download/v2.0/Modwanz_2.0.apk"
 }
