@@ -18,6 +18,22 @@ import android.widget.ImageView;
 import android.widget.Switch;
 import android.widget.Toast;
 
+import android.app.AlertDialog;
+import android.graphics.Color;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.Gravity;
+import android.view.Window;
+import android.view.WindowManager;
+import android.widget.Button;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.RadioButton;
+import android.widget.RadioGroup;
+import android.widget.TextView;
+import java.io.File;
+
+
 public class SettingsActivity extends Activity {
 
 ImageView btnBack;
@@ -76,6 +92,7 @@ protected void onCreate(Bundle savedInstanceState) {
     setSwitchListener(swFirebase, "firebase", "Analisis Firebase");
 
     updateNotificationStatus();
+    setupAppearanceSection();
 }
 
 private void updateNotificationStatus() {
@@ -229,5 +246,260 @@ public void openYouTube(View v) { openLink("https://youtube.com/@modwanz"); }
 
 public void openYoutube(View v) { openYouTube(v); }
 public void openWhatsapp(View v) { openWhatsApp(v); }
+
+
+private void setupAppearanceSection() {
+    View rowClear = findViewById(R.id.rowClearDownloads);
+    if (rowClear != null) {
+        rowClear.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                int count = 0;
+                File dir = getExternalFilesDir(null);
+                if (dir != null && dir.exists()) {
+                    File[] files = dir.listFiles();
+                    if (files != null) {
+                        for (File f : files) {
+                            if (f.getName().endsWith(".apk") && f.delete()) count++;
+                        }
+                    }
+                }
+                Toast.makeText(SettingsActivity.this,
+                        count > 0 ? count + " file APK dihapus" : "Tidak ada file unduhan",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    View rowTheme = findViewById(R.id.rowTheme);
+    if (rowTheme != null) {
+        rowTheme.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) { showThemeDialog(); }
+        });
+    }
+
+    View rowAccent = findViewById(R.id.rowAccentColor);
+    if (rowAccent != null) {
+        rowAccent.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) { showAccentColorDialog(); }
+        });
+    }
+
+    View rowLang = findViewById(R.id.rowLanguage);
+    if (rowLang != null) {
+        rowLang.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) { showLanguageDialog(); }
+        });
+    }
+
+    applySettingsTheme();
+}
+
+private void applySettingsTheme() {
+    ThemeHelper.applyStatusBar(this);
+    int bg = ThemeHelper.getBgColor(this);
+    int accent = ThemeHelper.getAccentColor(this);
+
+    View root = findViewById(R.id.rootSettings);
+    if (root != null) root.setBackgroundColor(bg);
+
+    TextView h1 = findViewById(R.id.tvHeaderPerilaku);
+    TextView h2 = findViewById(R.id.tvHeaderPenampilan);
+    if (h1 != null) h1.setTextColor(accent);
+    if (h2 != null) h2.setTextColor(accent);
+
+    TextView tvThemeVal = findViewById(R.id.tvThemeValue);
+    TextView tvAccentVal = findViewById(R.id.tvAccentValue);
+    TextView tvLangVal = findViewById(R.id.tvLanguageValue);
+    if (tvThemeVal != null) tvThemeVal.setText(ThemeHelper.getThemeModeLabel(this));
+    if (tvAccentVal != null) tvAccentVal.setText(ThemeHelper.getAccentHex(this));
+    if (tvLangVal != null) tvLangVal.setText(ThemeHelper.getLanguage(this));
+
+    ThemeHelper.tintSwitch(swChromeTabs, accent);
+    ThemeHelper.tintSwitch(swVancedPush, accent);
+    ThemeHelper.tintSwitch(swMicroGPush, accent);
+    ThemeHelper.tintSwitch(swFirebase, accent);
+}
+
+private void showThemeDialog() {
+    final String[] labels = new String[]{"Standar Sistem", "Tema Terang", "Tema Gelap"};
+    showBottomRadioDialog("Tema", labels, ThemeHelper.getThemeMode(this), new OnRadioPicked() {
+        @Override
+        public void onPicked(int index) {
+            ThemeHelper.setThemeMode(SettingsActivity.this, index);
+            applySettingsTheme();
+            Toast.makeText(SettingsActivity.this, "Tema: " + labels[index], Toast.LENGTH_SHORT).show();
+        }
+    });
+}
+
+private void showLanguageDialog() {
+    final String[] langs = new String[]{"Standar Sistem", "Bahasa Indonesia", "English"};
+    String cur = ThemeHelper.getLanguage(this);
+    int idx = 0;
+    for (int i = 0; i < langs.length; i++) {
+        if (langs[i].equals(cur)) { idx = i; break; }
+    }
+    showBottomRadioDialog("Bahasa", langs, idx, new OnRadioPicked() {
+        @Override
+        public void onPicked(int index) {
+            ThemeHelper.setLanguage(SettingsActivity.this, langs[index]);
+            applySettingsTheme();
+            Toast.makeText(SettingsActivity.this, "Bahasa: " + langs[index], Toast.LENGTH_SHORT).show();
+        }
+    });
+}
+
+private interface OnRadioPicked { void onPicked(int index); }
+
+private void showBottomRadioDialog(String title, String[] options, int selectedIdx, final OnRadioPicked cb) {
+    final int accent = ThemeHelper.getAccentColor(this);
+    float d = getResources().getDisplayMetrics().density;
+
+    LinearLayout root = new LinearLayout(this);
+    root.setOrientation(LinearLayout.VERTICAL);
+    root.setBackgroundColor(Color.parseColor("#121212"));
+    root.setPadding((int)(20*d), (int)(18*d), (int)(20*d), (int)(18*d));
+
+    TextView tvTitle = new TextView(this);
+    tvTitle.setText(title);
+    tvTitle.setTextColor(Color.WHITE);
+    tvTitle.setTextSize(19f);
+    tvTitle.setGravity(Gravity.CENTER);
+    tvTitle.setPadding(0, 0, 0, (int)(14*d));
+    root.addView(tvTitle);
+
+    final RadioGroup rg = new RadioGroup(this);
+    rg.setOrientation(RadioGroup.VERTICAL);
+    for (int i = 0; i < options.length; i++) {
+        RadioButton rb = new RadioButton(this);
+        rb.setId(1000 + i);
+        rb.setText("   " + options[i]);
+        rb.setTextColor(Color.WHITE);
+        rb.setTextSize(15f);
+        rb.setPadding((int)(4*d), (int)(12*d), (int)(4*d), (int)(12*d));
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+            rb.setButtonTintList(android.content.res.ColorStateList.valueOf(accent));
+        }
+        rg.addView(rb);
+    }
+    rg.check(1000 + selectedIdx);
+    root.addView(rg);
+
+    Button btnSave = new Button(this);
+    btnSave.setText("SIMPAN");
+    btnSave.setTextColor(ThemeHelper.getContrastTextColor(accent));
+    btnSave.setBackground(ThemeHelper.createRoundedDrawable(accent, 8f, this));
+    LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, (int)(46*d));
+    lp.topMargin = (int)(16*d);
+    btnSave.setLayoutParams(lp);
+    root.addView(btnSave);
+
+    final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
+    btnSave.setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            int checked = rg.getCheckedRadioButtonId() - 1000;
+            if (checked >= 0 && checked < options.length) cb.onPicked(checked);
+            dialog.dismiss();
+        }
+    });
+
+    dialog.show();
+    Window w = dialog.getWindow();
+    if (w != null) {
+        w.setBackgroundDrawableResource(android.R.color.transparent);
+        w.setGravity(Gravity.BOTTOM);
+        w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+    }
+}
+
+private void showAccentColorDialog() {
+    View view = getLayoutInflater().inflate(R.layout.dialog_accent_picker, null);
+    final ColorWheelView wheel = view.findViewById(R.id.colorWheel);
+    final EditText etHex = view.findViewById(R.id.etHexColor);
+    final TextView btnReset = view.findViewById(R.id.btnResetColor);
+    final Button btnSave = view.findViewById(R.id.btnSaveColor);
+    ImageView btnClose = view.findViewById(R.id.btnClosePicker);
+
+    final int[] picked = new int[]{ThemeHelper.getAccentColor(this)};
+    final boolean[] updatingHex = new boolean[]{false};
+
+    Runnable refreshButtons = new Runnable() {
+        @Override
+        public void run() {
+            btnReset.setTextColor(picked[0]);
+            btnSave.setBackground(ThemeHelper.createRoundedDrawable(picked[0], 8f, SettingsActivity.this));
+            btnSave.setTextColor(ThemeHelper.getContrastTextColor(picked[0]));
+        }
+    };
+
+    wheel.setColor(picked[0]);
+    etHex.setText(String.format("#%06X", (0xFFFFFF & picked[0])));
+    refreshButtons.run();
+
+    wheel.setOnColorChangeListener(new ColorWheelView.OnColorChangeListener() {
+        @Override
+        public void onColorChanged(int color) {
+            picked[0] = color;
+            updatingHex[0] = true;
+            etHex.setText(String.format("#%06X", (0xFFFFFF & color)));
+            updatingHex[0] = false;
+            refreshButtons.run();
+        }
+    });
+
+    etHex.addTextChangedListener(new TextWatcher() {
+        @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+        @Override public void onTextChanged(CharSequence s, int start, int before, int count) {}
+        @Override
+        public void afterTextChanged(Editable s) {
+            if (updatingHex[0]) return;
+            String txt = s.toString().trim();
+            if (txt.matches("^#[0-9A-Fa-f]{6}$")) {
+                picked[0] = Color.parseColor(txt);
+                wheel.setColor(picked[0]);
+                refreshButtons.run();
+            }
+        }
+    });
+
+    final AlertDialog dialog = new AlertDialog.Builder(this).setView(view).create();
+
+    btnClose.setOnClickListener(new View.OnClickListener() {
+        @Override public void onClick(View v) { dialog.dismiss(); }
+    });
+
+    btnReset.setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            picked[0] = ThemeHelper.DEFAULT_ACCENT;
+            wheel.setColor(picked[0]);
+            updatingHex[0] = true;
+            etHex.setText("#6AFF2E");
+            updatingHex[0] = false;
+            refreshButtons.run();
+        }
+    });
+
+    btnSave.setOnClickListener(new View.OnClickListener() {
+        @Override
+        public void onClick(View v) {
+            ThemeHelper.setAccentColor(SettingsActivity.this, picked[0]);
+            applySettingsTheme();
+            dialog.dismiss();
+            Toast.makeText(SettingsActivity.this, "Aksen warna disimpan!", Toast.LENGTH_SHORT).show();
+        }
+    });
+
+    dialog.show();
+    if (dialog.getWindow() != null) {
+        dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+    }
+}
 
 }

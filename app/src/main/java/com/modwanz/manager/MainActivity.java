@@ -6,6 +6,10 @@ import android.content.SharedPreferences;
 import android.content.Intent;
 import android.os.Bundle;
 import android.widget.ListView;
+import android.widget.LinearLayout;
+import android.widget.ImageView;
+import android.widget.TextView;
+import android.widget.PopupMenu;
 import android.os.AsyncTask;
 import android.util.Log;
 import android.widget.Toast;
@@ -57,10 +61,13 @@ public class MainActivity extends Activity {
 	@Override
 	protected void onCreate(Bundle savedInstanceState) {
 
-		setTheme(android.R.style.Theme_DeviceDefault);
+		setTheme(android.R.style.Theme_DeviceDefault_NoActionBar);
 
 		super.onCreate(savedInstanceState);
+		
 		setContentView(R.layout.activity_main);
+		setupReferenceLayoutUI();
+
 
 		/* TAMBAHAN: MINTA IZIN NOTIFIKASI */
 		requestNotificationPermission();
@@ -502,6 +509,7 @@ public class MainActivity extends Activity {
 				}
 
 				adapter.notifyDataSetChanged();
+			renderAppsAccordion();
 
 				checkAppUpdatesForNotification();
 
@@ -511,4 +519,127 @@ public class MainActivity extends Activity {
 			}
 		}
 	}
+
+	@Override
+	protected void onResume() {
+		super.onResume();
+		applyThemeColors();
+		renderAppsAccordion();
+	}
+
+	private void setupReferenceLayoutUI() {
+		ImageView btnOverflow = findViewById(R.id.btnOverflow);
+		if (btnOverflow != null) {
+			btnOverflow.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					PopupMenu popup = new PopupMenu(MainActivity.this, v);
+					popup.getMenuInflater().inflate(R.menu.main_menu, popup.getMenu());
+					popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
+						@Override
+						public boolean onMenuItemClick(MenuItem item) {
+							return onOptionsItemSelected(item);
+						}
+					});
+					popup.show();
+				}
+			});
+		}
+
+		bindLink(R.id.cardSupport1, "https://modwanz.blogspot.com");
+		bindLink(R.id.cardSupport2, "https://github.com/modwanz-ux/manager");
+		bindLink(R.id.tileInstagram, "https://instagram.com/modwanz");
+		bindLink(R.id.tileYoutube, "https://youtube.com/@modwanz");
+		bindLink(R.id.tileGithub, "https://github.com/modwanz");
+		bindLink(R.id.tileWeb, "https://modwanz.blogspot.com");
+		bindLink(R.id.tileTelegram, "https://t.me/modwanz");
+		bindLink(R.id.tileWhatsapp, "https://whatsapp.com/channel/0029VbCTXxT0VycBrYm8cN3m");
+		bindLink(R.id.tileFacebook, "https://facebook.com/modwanz");
+
+		View tileAbout = findViewById(R.id.tileAbout);
+		if (tileAbout != null) {
+			tileAbout.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					startActivity(new Intent(MainActivity.this, TentangActivity.class));
+				}
+			});
+		}
+
+		applyThemeColors();
+	}
+
+	private void bindLink(int viewId, final String url) {
+		View v = findViewById(viewId);
+		if (v != null) {
+			v.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View view) {
+					try {
+						startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
+					} catch (Exception e) {
+						Toast.makeText(MainActivity.this, "Tidak dapat membuka tautan", Toast.LENGTH_SHORT).show();
+					}
+				}
+			});
+		}
+	}
+
+	private void applyThemeColors() {
+		ThemeHelper.applyStatusBar(this);
+		int bg = ThemeHelper.getBgColor(this);
+		int card = ThemeHelper.getCardColor(this);
+		int primaryTxt = ThemeHelper.getPrimaryTextColor(this);
+		int accent = ThemeHelper.getAccentColor(this);
+
+		View root = findViewById(R.id.rootMain);
+		if (root != null) root.setBackgroundColor(bg);
+
+		TextView tvTitle = findViewById(R.id.tvAppBarTitle);
+		if (tvTitle != null) tvTitle.setTextColor(primaryTxt);
+
+		ImageView btnOverflow = findViewById(R.id.btnOverflow);
+		if (btnOverflow != null) btnOverflow.setColorFilter(primaryTxt);
+
+		int[] headers = new int[]{R.id.tvHeader, R.id.tvSupportHeader, R.id.tvSocialHeader};
+		for (int id : headers) {
+			TextView tv = findViewById(id);
+			if (tv != null) tv.setTextColor(accent);
+		}
+
+		int[] tiles = new int[]{
+			R.id.cardSupport1, R.id.cardSupport2,
+			R.id.tileInstagram, R.id.tileYoutube, R.id.tileGithub, R.id.tileWeb,
+			R.id.tileTelegram, R.id.tileWhatsapp, R.id.tileFacebook, R.id.tileAbout
+		};
+		for (int id : tiles) {
+			View tile = findViewById(id);
+			if (tile != null) tile.setBackground(ThemeHelper.createRoundedDrawable(card, 14f, this));
+		}
+
+		TextView s1 = findViewById(R.id.tvSupport1);
+		TextView s2 = findViewById(R.id.tvSupport2);
+		if (s1 != null) s1.setTextColor(primaryTxt);
+		if (s2 != null) s2.setTextColor(primaryTxt);
+
+		ImageView iv1 = findViewById(R.id.ivSupport1);
+		ImageView iv2 = findViewById(R.id.ivSupport2);
+		if (iv1 != null) iv1.setColorFilter(primaryTxt);
+		if (iv2 != null) iv2.setColorFilter(primaryTxt);
+
+		if (swipeRefresh != null) {
+			swipeRefresh.setColorSchemeColors(accent);
+		}
+	}
+
+	private void renderAppsAccordion() {
+		LinearLayout container = findViewById(R.id.appsContainer);
+		if (container == null || adapter == null) return;
+		container.removeAllViews();
+		for (int i = 0; i < adapter.getCount(); i++) {
+			View itemView = adapter.getView(i, null, container);
+			container.addView(itemView);
+		}
+	}
+
 }

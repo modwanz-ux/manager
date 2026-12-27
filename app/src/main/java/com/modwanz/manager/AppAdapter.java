@@ -38,6 +38,7 @@ public class AppAdapter extends BaseAdapter {
     private boolean cancelDownload = false;
     private AlertDialog currentDialog;
     private SharedPreferences prefs;
+    private java.util.HashSet<Integer> expandedPositions = new java.util.HashSet<Integer>();
 
     public AppAdapter(Context c, ArrayList<AppModel> d) {
         this.c = c;
@@ -57,7 +58,8 @@ public class AppAdapter extends BaseAdapter {
     static class VH {
         ImageView icon;
         TextView title, desc, latest, installed;
-        ImageView btnInfo, btnDownload;
+        ImageView btnInfo, btnDownload, ivChevron;
+        View cardContainer, rowHeader, expandDrawer;
     }
 
     private String getInstalledVersion(String pkg) {
@@ -91,6 +93,10 @@ public class AppAdapter extends BaseAdapter {
             h.installed = convertView.findViewById(R.id.app_installed);
             h.btnInfo = convertView.findViewById(R.id.btn_info);
             h.btnDownload = convertView.findViewById(R.id.btn_download);
+            h.ivChevron = convertView.findViewById(R.id.ivChevron);
+            h.cardContainer = convertView.findViewById(R.id.cardContainer);
+            h.rowHeader = convertView.findViewById(R.id.rowHeader);
+            h.expandDrawer = convertView.findViewById(R.id.expandDrawer);
             convertView.setTag(h);
         } else {
             h = (VH) convertView.getTag();
@@ -101,6 +107,51 @@ public class AppAdapter extends BaseAdapter {
         h.title.setText(m.name);
         h.desc.setText(m.description);
         h.latest.setText("Terbaru: " + m.latest);
+
+        final int accent = ThemeHelper.getAccentColor(c);
+        final int cardBg = ThemeHelper.getCardColor(c);
+        final int textPrimary = ThemeHelper.getPrimaryTextColor(c);
+        final int textSecondary = ThemeHelper.getSecondaryTextColor(c);
+
+        if (h.cardContainer != null) {
+            h.cardContainer.setBackground(ThemeHelper.createRoundedDrawable(cardBg, 14f, c));
+        }
+        h.title.setTextColor(textPrimary);
+        h.desc.setTextColor(textSecondary);
+        h.latest.setTextColor(accent);
+        h.installed.setTextColor(accent);
+        h.btnInfo.setColorFilter(accent);
+        h.btnDownload.setColorFilter(accent);
+
+        final boolean isExpanded = expandedPositions.contains(pos);
+        if (h.expandDrawer != null) {
+            h.expandDrawer.setVisibility(isExpanded ? View.VISIBLE : View.GONE);
+            h.expandDrawer.setBackground(ThemeHelper.createBottomRoundedDrawable(ThemeHelper.withAlpha(accent, 42), 14f, c));
+        }
+        if (h.ivChevron != null) {
+            h.ivChevron.setImageResource(isExpanded ? R.drawable.ic_chevron_up : R.drawable.ic_chevron_down);
+            h.ivChevron.setColorFilter(textSecondary);
+        }
+        if (h.rowHeader != null) {
+            h.rowHeader.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    if (expandedPositions.contains(pos)) {
+                        expandedPositions.remove(pos);
+                    } else {
+                        expandedPositions.add(pos);
+                    }
+                    boolean nowExp = expandedPositions.contains(pos);
+                    if (h.expandDrawer != null) {
+                        h.expandDrawer.setVisibility(nowExp ? View.VISIBLE : View.GONE);
+                    }
+                    if (h.ivChevron != null) {
+                        h.ivChevron.setImageResource(nowExp ? R.drawable.ic_chevron_up : R.drawable.ic_chevron_down);
+                    }
+                }
+            });
+        }
+
         h.icon.setImageDrawable(null);  
         h.icon.setImageResource(0);  
   

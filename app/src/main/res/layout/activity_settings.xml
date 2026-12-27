@@ -1,344 +1,352 @@
 <?xml version="1.0" encoding="utf-8"?>
-<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
-    android:id="@+id/scroll"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/rootSettings"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#101010">
+    android:background="#121212"
+    android:orientation="vertical">
 
+    <!-- Header Bar -->
     <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        android:padding="16dp">
+        android:layout_height="56dp"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="16dp">
 
-        <!-- header bar -->
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="48dp"
-            android:orientation="horizontal"
-            android:gravity="center_vertical">
+        <ImageView
+            android:id="@+id/btnBack"
+            android:layout_width="36dp"
+            android:layout_height="36dp"
+            android:padding="6dp"
+            android:src="@drawable/ic_arrow_back"
+            android:tint="#FFFFFF" />
 
-            <ImageView
-                android:id="@+id/btnBack"
-                android:layout_width="28dp"
-                android:layout_height="28dp"
-                android:src="@drawable/ic_arrow_back"
-                android:tint="#FFFFFF" />
-
-            <TextView
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:text="Pengaturan"
-                android:textColor="#FFFFFF"
-                android:textSize="22sp"
-                android:paddingLeft="12dp"/>
-        </LinearLayout>
-
-        <!-- PERILAKU title -->
         <TextView
-            android:layout_width="match_parent"
+            android:id="@+id/tvSettingsTitle"
+            android:layout_width="wrap_content"
             android:layout_height="wrap_content"
-            android:text="PERILAKU"
-            android:textColor="#2196F3"
-            android:textStyle="bold"
-            android:paddingTop="18dp"
-            android:paddingBottom="8dp"/>
+            android:paddingStart="12dp"
+            android:text="Pengaturan"
+            android:textColor="#FFFFFF"
+            android:textSize="20sp"
+            android:textStyle="bold" />
+    </LinearLayout>
 
-        <!-- PERILAKU card -->
+    <ScrollView
+        android:id="@+id/scroll"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:overScrollMode="never">
+
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:background="@drawable/rounded_card"
-            android:padding="14dp"
-            android:layout_marginBottom="18dp">
+            android:paddingStart="16dp"
+            android:paddingEnd="16dp"
+            android:paddingBottom="28dp">
+
+            <!-- SECTION: PERILAKU -->
+            <TextView
+                android:id="@+id/tvHeaderPerilaku"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.06"
+                android:paddingTop="12dp"
+                android:paddingBottom="10dp"
+                android:text="PERILAKU"
+                android:textColor="#6AFF2E"
+                android:textSize="12sp"
+                android:textStyle="bold" />
 
             <!-- 1. Chrome Custom Tabs -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:orientation="horizontal"
+                android:paddingVertical="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Gunakan Chrome Custom Tabs"
                         android:textColor="#FFFFFF"
-                        android:textSize="16sp"/>
+                        android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
+                        android:paddingTop="2dp"
                         android:text="Tautan akan terbuka di Chrome Custom Tabs"
                         android:textColor="#9E9E9E"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp"/>
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <Switch
                     android:id="@+id/swChromeTabs"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- 2. Notif Rz YouTube X Premium -->
+            <!-- 2. Notif Rz YouTube X -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:orientation="horizontal"
+                android:paddingVertical="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Notifikasi Push Rz YouTube X Premium"
+                        android:text="Notifikasi Push Rz YouTube X"
                         android:textColor="#FFFFFF"
-                        android:textSize="16sp"/>
+                        android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Terima notifikasi push saat pembaruan untuk Rz YouTube X Premium dirilis"
+                        android:paddingTop="2dp"
+                        android:text="Terima notifikasi push saat pembaruan dirilis"
                         android:textColor="#9E9E9E"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp"/>
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <Switch
                     android:id="@+id/swVancedPush"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content" />
             </LinearLayout>
-
-            <!-- *** BLOK MUSIC VANCED DIHAPUS *** -->
 
             <!-- 3. Notif Support Wanz -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:orientation="horizontal"
+                android:paddingVertical="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Notifikasi Push Support Wanz"
                         android:textColor="#FFFFFF"
-                        android:textSize="16sp"/>
+                        android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Terima notifikasi push saat pembaruan untuk Support Wanz dirilis"
+                        android:paddingTop="2dp"
+                        android:text="Terima notifikasi push saat pembaruan Support Wanz dirilis"
                         android:textColor="#9E9E9E"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp"/>
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <Switch
                     android:id="@+id/swMicroGPush"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- 4. Firebase -->
+            <!-- 4. Analisis Firebase -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:orientation="horizontal"
                 android:gravity="center_vertical"
-                android:paddingTop="6dp"
-                android:paddingBottom="6dp">
+                android:orientation="horizontal"
+                android:paddingVertical="10dp">
 
                 <LinearLayout
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_weight="1"
-                    android:orientation="vertical">
+                    android:orientation="vertical"
+                    android:paddingEnd="12dp">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Analisis Firebase"
                         android:textColor="#FFFFFF"
-                        android:textSize="16sp"/>
+                        android:textSize="15sp" />
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:text="Analisis firebase mengizinkan kami mengumpulkan informasi tentang performa aplikasi dan catatan crash"
+                        android:paddingTop="2dp"
+                        android:text="Mengumpulkan informasi tentang performa aplikasi dan catatan crash"
                         android:textColor="#9E9E9E"
-                        android:textSize="12sp"
-                        android:paddingTop="4dp"/>
+                        android:textSize="12sp" />
                 </LinearLayout>
 
                 <Switch
                     android:id="@+id/swFirebase"
                     android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"/>
+                    android:layout_height="wrap_content" />
             </LinearLayout>
+
+            <!-- 5. Varian -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Varian"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="2dp"
+                    android:text="nonroot"
+                    android:textColor="#9E9E9E"
+                    android:textSize="12sp" />
             </LinearLayout>
-            
-            
-        <!-- JUDUL -->
-<TextView
-    android:id="@+id/txtSocial"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:text="IKUTI DAN BERLANGGANAN"
-    android:textColor="#2196F3"
-    android:textSize="14sp"
-    android:textStyle="bold"
-    android:layout_marginTop="20dp"
-    android:layout_marginBottom="10dp" />
 
-<!-- GRID MEDIA SOSIAL -->
-<LinearLayout
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical">
+            <!-- 6. Hapus file yang diunduh -->
+            <LinearLayout
+                android:id="@+id/rowClearDownloads"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:paddingVertical="12dp">
 
-    <!-- BARIS 1 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Hapus file yang diunduh"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+            </LinearLayout>
 
-        <!-- Instagram -->
-        <LinearLayout
-            android:id="@+id/btnInstagram"
-            android:layout_width="0dp"
-            android:layout_height="70dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:background="@drawable/bg_social_square"
-            android:layout_margin="6dp">
-            <ImageView
-                android:src="@drawable/ic_instagram"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:onClick="openInstagram"/>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginVertical="8dp"
+                android:background="#262626" />
+
+            <!-- SECTION: PENAMPILAN -->
+            <TextView
+                android:id="@+id/tvHeaderPenampilan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:letterSpacing="0.06"
+                android:paddingTop="8dp"
+                android:paddingBottom="10dp"
+                android:text="PENAMPILAN"
+                android:textColor="#6AFF2E"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Tema -->
+            <LinearLayout
+                android:id="@+id/rowTheme"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Tema"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvThemeValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="2dp"
+                    android:text="Tema Gelap"
+                    android:textColor="#9E9E9E"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Aksen Warna -->
+            <LinearLayout
+                android:id="@+id/rowAccentColor"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Aksen Warna"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvAccentValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="2dp"
+                    android:text="#6AFF2E"
+                    android:textColor="#9E9E9E"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Bahasa -->
+            <LinearLayout
+                android:id="@+id/rowLanguage"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Bahasa"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvLanguageValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="2dp"
+                    android:text="Standar Sistem"
+                    android:textColor="#9E9E9E"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
         </LinearLayout>
-
-        <!-- Telegram -->
-        <LinearLayout
-            android:id="@+id/btnTelegram"
-            android:layout_width="0dp"
-            android:layout_height="70dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:background="@drawable/bg_social_square"
-            android:layout_margin="6dp">
-            <ImageView
-                android:src="@drawable/ic_telegram"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:onClick="openTelegram"/>
-        </LinearLayout>
-
-        <!-- Facebook -->
-        <LinearLayout
-            android:id="@+id/btnFacebook"
-            android:layout_width="0dp"
-            android:layout_height="70dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:background="@drawable/bg_social_square"
-            android:layout_margin="6dp">
-            <ImageView
-                android:src="@drawable/ic_facebook"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:onClick="openFacebook"/>
-        </LinearLayout>
-
-    </LinearLayout>
-
-    <!-- BARIS 2 -->
-    <LinearLayout
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal">
-
-        <!-- WhatsApp -->
-        <LinearLayout
-            android:id="@+id/btnWhatsapp"
-            android:layout_width="0dp"
-            android:layout_height="70dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:background="@drawable/bg_social_square"
-            android:layout_margin="6dp">
-            <ImageView
-                android:src="@drawable/ic_whatsapp"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:onClick="openWhatsapp"/>
-        </LinearLayout>
-
-        <!-- Github -->
-        <LinearLayout
-            android:id="@+id/btnGithub"
-            android:layout_width="0dp"
-            android:layout_height="70dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:background="@drawable/bg_social_square"
-            android:layout_margin="6dp">
-            <ImageView
-                android:src="@drawable/ic_github"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:onClick="openGithub"/>
-        </LinearLayout>
-
-        <!-- YouTube -->
-        <LinearLayout
-            android:id="@+id/btnYoutube"
-            android:layout_width="0dp"
-            android:layout_height="70dp"
-            android:layout_weight="1"
-            android:gravity="center"
-            android:background="@drawable/bg_social_square"
-            android:layout_margin="6dp">
-            <ImageView
-                android:src="@drawable/ic_youtube"
-                android:layout_width="32dp"
-                android:layout_height="32dp"
-                android:onClick="openYoutube"/>
-        </LinearLayout>
-
-    </LinearLayout>
-</LinearLayout>         
-            
-            
-            
-            
-            
+    </ScrollView>
 </LinearLayout>
-</ScrollView>
