@@ -1,0 +1,193 @@
+{
+  "apps": [
+    {
+      "name": "YouTube Modwanz",
+      "description": "Klien Youtube Termodifikasi",
+      "latest": "2.1.4 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/rzytxprem.png",
+      "apk": "https://github.com/modwanz/YtModwanz/releases/download/v2.1.4/YouTube.Modwanz_v2.1.4.-.modwanz.apk",
+     "changelog": "- Sponsor-block\n- Ad-free playback\n- Mini-player support\n- Local queue support\n- Gemini Model Updates\n- Live stream chat support, etc\n- Built-in video and playlist downloader\n- Background & Picture-in-Picture support",
+     "infoKey": "ytm",
+      "packageName": "com.modwanz.youtube"
+    },
+    {
+      "name": "Rz YouTube X Premium",
+      "description": "Klien Youtube Termodifikasi",
+      "latest": "maintenance",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/rzytxprem.png",
+      "apk": "#",
+      "changelog": "- Bumped base\n- Improved ad-blocking\n- Added themed icon Android 13+",
+      "infoKey": "ytx",
+      "packageName": "com.modwanz.android.youtube"
+    },
+    {
+      "name": "Rz YouTube X Premium Lite",
+      "description": "Klien Youtube Termodifikasi",
+      "latest": "coming soon",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/rzytxprem.png",
+      "apk": "#",
+      "changelog": "- Bumped base\n- Improved ad-blocking\n- Added themed icon Android 13+",
+      "infoKey": "ytl",
+      "packageName": "com.modwanz.android.youtube.lite"
+    },
+    {
+      "name": "Support Wanz",
+      "description": "Support Google Account",
+      "latest": "6.1.1 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/supportwanz.png",
+      "apk": "https://github.com/modwanz/supportwanz/releases/download/v6.1.1/support.wanz_6.1.1.-.modwanz.apk",
+      "changelog": "- Apache RTR\n- Firebase Storage Api\n- Support Google Account ",
+      "infoKey": "swx",
+      "packageName": "com.modwanz.android.gms"
+    },
+    
+    {
+      "name": "Ad Maker",
+      "description": "Premium Unlocked",
+      "latest": "48.0 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/admaker.png",
+      "apk": "https://github.com/modwanz/modwanz/releases/download/48.0/Ad.Maker_48.0.-.modwanz.apk",
+      "changelog": "- Ad-Free Experience\n- Advanced Design Tools\n- High-Quality Export\n- Faster Performance\n- Exclusive Templates\n- Custom Branding\n- Priority Updates\n- Cloud Storage Support\n- Multi-Platform Compatibility\n- Priority Support",
+      "infoKey": "admk",
+      "packageName": "com.modwanz.marketingmaker"
+    },
+    
+    {
+      "name": "Hypic",
+      "description": "Premium Unlocked",
+      "latest": "8.0 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/Hypic.png",
+      "apk": "https://github.com/modwanz/modwanz/releases/download/8.0/Hypic_8.0.0.apk",
+      "changelog": "- No Ads\n- Vip Features Unlocked\n- Multi Language Supported\n- All Debug Info Removed\n- Unnecessary Files Removed\n- Original Signature Changed\n- Full Clean and Optimized",
+      "infoKey": "hay",
+      "packageName": "com.xt.retouchoversea"
+    },
+    
+    {
+      "name": "CD-ROMantic Pro",
+      "description": "Premium Unlocked",
+      "latest": "3.2.1 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/CD-Romantic.png",
+      "apk": "https://github.com/modwanz/modwanz.apk/releases/download/v.3.2.1/CD-ROMantic.Pro_3.2.1.apk",
+      "changelog": "- Slowed + Reverb\n -Nightcore Effect\n- Echo Super Slow\n- No Vocal + Japanese Ads\n- Japanese Commercial Effect",
+      "infoKey": "cd",
+      "packageName": "maa.slowed_reverb.vaporwave_music_maker_pro"
+    },
+    
+    {
+      "name": "Manager MT",
+      "description": "Vip Lifetime",
+      "latest": "2.14.5 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/MT.png",
+      "apk": "https://github.com/modwanz/modwanz.apk/releases/download/v2.14.5/Manajer.MT_2.14.5.-.modwanz.apk",
+      "changelog": "- No Ads\n -Vip Features Unlocked\n- Multi Language Supported\n- All Debug Info Removed\n- Unnecessary Files Removed\n- Original Signature Changed\n- Full Clean and Optimized",
+      "infoKey": "mt",
+      "packageName": "bin.mt.plus.canary"
+    },
+    
+    {
+      "name": "Muka",
+      "description": "Premium Unlocked",
+      "latest": "1.5.0.0 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/Muka.png",
+      "apk": "https://github.com/modwanz/modwanz.apk/releases/download/v1.5.0.0/Muka_1.5.0.0.-.modwanz.apk",
+      "changelog": " - Fast & Light\n - Mobile Friendly\n - No Login / Free\n - Download Audio (MP3)\n - Multi-Platform Support\n - Supports many formats\n - Automatic Copy-Paste Link\n - Download Videos Without Watermark",
+      "infoKey": "kk",
+      "packageName": "com.seep.muka"
+    },
+    
+    {
+      "name": "BeautyPlus",
+      "description": "Premium Unlocked",
+      "latest": "7.31.0 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/BeautyPlus.png",
+      "apk": "https://github.com/modwanz/modwanz.apk/releases/download/v7.31.0/BeautyPlus_7.31.0.-.modwanz.apk",
+      "changelog": " - Cloud & Sync\n - Pro Virtual Makeup\n - Facial Detail Editing\n - Video Beautify (VIP)\n - Advanced Editing Tools\n - Extra Premium Features\n - No Watermark & No Ads\n - Exclusive Filters & Effects\n - Background & AI Replacement",
+      "infoKey": "bp",
+      "packageName": "com.commsource.beautyplus"
+    },
+    
+   {
+      "name": "OnePlayer",
+      "description": "Premium Unlocked",
+      "latest": "2.3.18 - modwanz",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/OnePlayer.png",
+      "apk": "https://github.com/modwanz/modwanz.apk/releases/download/v2.3.18/OnePlayer_2.3.18.-.modwanz.apk",
+      "changelog": " - Ad-Free Experience\n - Performance Boost\n - Unlimited Downloads\n - Exclusive Pro Access\n - Video Enhancements\n - Smart Music Features\n - Premium Customization\n - Advanced Media Playback",
+      "infoKey": "op",
+      "packageName": "com.modwanz.oneplayer"
+    }
+     
+    
+    
+    
+    
+    
+    
+    
+   
+    
+  ],
+  "info": {
+  "ytm": {
+    "title": "YouTube Modwanz",
+    "message": "- Sponsor-block\n- Ad-free playback\n- Mini-player support\n- Local queue support\n- Gemini Model Updates\n- Live stream chat support, etc\n- Built-in video and playlist downloader\n- Background & Picture-in-Picture support",
+     "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/rzytxprem.png"
+    },
+    "ytx": {
+      "title": "Rz YouTube X Premium",
+      "message": "- Bumped base\n- Improved ad-blocking\n- Added themed icon Android 13+",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/rzytxprem.png"
+    },
+    "ytl": {
+      "title": "Rz YouTube X Premium Lite",
+      "message": "- Bumped base\n- Improved ad-blocking\n- Added themed icon Android 13+",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/rzytxprem.png"
+    },
+    "swx": {
+      "title": "Support Wanz",
+      "message": "- Apache RTR\n- Firebase Storage Api\n- Support Google Account ",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/supportwanz.png"
+    },
+     "admk": {
+      "title": "AdMaker",
+      "message": "- Ad-Free Experience\n- Advanced Design Tools\n- High-Quality Export\n- Faster Performance\n- Exclusive Templates\n- Custom Branding\n- Priority Updates\n- Cloud Storage Support\n- Multi-Platform Compatibility\n- Priority Support",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/admaker.png"
+    },
+    "hay": {
+      "title": "Hypic",
+      "message": "- No Ads\n- Vip Features Unlocked\n- Multi Language Supported\n- All Debug Info Removed\n- Unnecessary Files Removed\n- Original Signature Changed\n- Full Clean and Optimized",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/Hypic.png"
+    },
+    "cd": {
+      "title": "CD-ROMantic Pro",
+      "message": "- Slowed + Reverb\n -Nightcore Effect\n- Echo Super Slow\n- No Vocal + Japanese Ads\n- Japanese Commercial Effect",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/CD-Romantic.png"
+    },
+    
+    "mt": {
+      "title": "Manager MT",
+      "message": "- No Ads\n -Vip Features Unlocked\n- Multi Language Supported\n- All Debug Info Removed\n- Unnecessary Files Removed\n- Original Signature Changed\n- Full Clean and Optimized",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/MT.png"
+    },
+    
+ "kk": {
+      "title": "Muka",
+      "message": " - Fast & Light\n - Mobile Friendly\n - No Login / Free\n - Download Audio (MP3)\n - Multi-Platform Support\n - Supports many formats\n - Automatic Copy-Paste Link\n - Download Videos Without Watermark",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/Muka.png"
+    },
+    
+    "bp": {
+      "title": "BeautyPlus",
+      "message": " - Cloud & Sync\n - Pro Virtual Makeup\n - Facial Detail Editing\n - Video Beautify (VIP)\n - Advanced Editing Tools\n - Extra Premium Features\n - No Watermark & No Ads\n - Exclusive Filters & Effects\n - Background & AI Replacement",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/Muka.png"
+    },
+    
+    "op": {
+      "title": "OnePlayer",
+      "message": " - Ad-Free Experience\n - Performance Boost\n - Unlimited Downloads\n - Exclusive Pro Access\n - Video Enhancements\n - Smart Music Features\n - Premium Customization\n - Advanced Media Playback",
+      "icon": "https://raw.githubusercontent.com/modwanz/modwanzmanager/main/Logo/OnePlayer.png"
+    }
+    
+  }
+}
