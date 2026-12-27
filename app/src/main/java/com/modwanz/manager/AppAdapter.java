@@ -70,15 +70,6 @@ public class AppAdapter extends BaseAdapter {
         }
     }
 
-    private boolean isSupportWanzInstalled() {
-        try {
-            c.getPackageManager().getPackageInfo("com.modwanz.android.gms", 0);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
     @Override
     public View getView(int pos, View convertView, ViewGroup parent) {
         VH h;
@@ -180,18 +171,11 @@ public class AppAdapter extends BaseAdapter {
         TAMBAHAN LOGIKA STATUS < (TANPA MERUBAH KODE LAIN)
         =========================================================
         */
-        if (m.name.equalsIgnoreCase("Rz YouTube X Premium") ||
-                m.name.equalsIgnoreCase("Support Wanz")) {
+        if (m.name != null && m.name.toLowerCase().contains("valora")) {
 
             boolean allowNotification = true;
 
-            if (m.name.equalsIgnoreCase("Rz YouTube X Premium")) {
-                allowNotification = prefs.getBoolean("rzx_push", false);
-            }
-
-            if (m.name.equalsIgnoreCase("Support Wanz")) {
-                allowNotification = prefs.getBoolean("supportwanz_push", false);
-            }
+            allowNotification = prefs.getBoolean("valora_push", false);
 
             android.app.NotificationManager nm =
                     (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
@@ -263,12 +247,21 @@ public class AppAdapter extends BaseAdapter {
 
                 if (versionInstalled != null && versionInstalled.equals(m.latest)) {
 
-                    Intent intent = new Intent(Intent.ACTION_DELETE);
-                    intent.setData(Uri.parse("package:" + m.packageName));
-                    intent.setFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                    c.startActivity(intent);
-
-                    notifyDataSetChanged();
+                    try {
+                        Intent intent = new Intent(Intent.ACTION_DELETE);
+                        intent.setData(Uri.parse("package:" + m.packageName));
+                        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                        c.startActivity(intent);
+                    } catch (Exception ex1) {
+                        try {
+                            Intent fallback = new Intent(Intent.ACTION_UNINSTALL_PACKAGE);
+                            fallback.setData(Uri.parse("package:" + m.packageName));
+                            fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                            c.startActivity(fallback);
+                        } catch (Exception ex2) {
+                            Toast.makeText(c, "Gagal membuka dialog uninstall", Toast.LENGTH_SHORT).show();
+                        }
+                    }
                     return;
                 }
 
@@ -276,31 +269,6 @@ public class AppAdapter extends BaseAdapter {
                     Toast.makeText(c, "URL tidak valid", Toast.LENGTH_SHORT).show();
                     return;
                 }
-
-                if (m.name.equalsIgnoreCase("YouTube Modwanz"))
-                {
-                    if (!isSupportWanzInstalled()) {
-                        Toast.makeText(c, "Pasang Support Wanz terlebih dahulu", Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                }
-
-                if (m.name.equalsIgnoreCase("Rz YouTube X Premium"))
-                {
-                    if (!isSupportWanzInstalled()) {
-                        Toast.makeText(c, "Pasang Support Wanz terlebih dahulu", Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                }
-
-                if (m.name.equalsIgnoreCase("Rz YouTube X Premium Lite"))
-                {
-                    if (!isSupportWanzInstalled()) {
-                        Toast.makeText(c, "Pasang Support Wanz terlebih dahulu", Toast.LENGTH_LONG).show();
-                        return;
-                    }
-                }
-
                 showDownloadDialog(m.apk, m.name + ".apk", m.name, m.icon);
             }
         });

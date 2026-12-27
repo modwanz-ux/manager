@@ -37,15 +37,14 @@ import java.io.File;
 public class SettingsActivity extends Activity {
 
 ImageView btnBack;
-Switch swChromeTabs, swVancedPush, swMicroGPush, swFirebase;
+Switch swChromeTabs, swVancedPush, swFirebase;
 
 SharedPreferences prefs;
 private static final String PREFS_NAME = "modwanz_prefs";
 
 private static final String CHANNEL_ID = "modwanz_push_channel";
 
-private static final int NOTIF_RZX = 1001;
-private static final int NOTIF_SUPPORTWANZ = 1002;
+private static final int NOTIF_VALORA = 1001;
 
 private static final String GROUP_MODWANZ = "modwanz_group";
 private static final int SUMMARY_ID = 9999;
@@ -69,12 +68,10 @@ protected void onCreate(Bundle savedInstanceState) {
     btnBack = findViewById(R.id.btnBack);
     swChromeTabs = findViewById(R.id.swChromeTabs);
     swVancedPush = findViewById(R.id.swVancedPush);
-    swMicroGPush = findViewById(R.id.swMicroGPush);
     swFirebase = findViewById(R.id.swFirebase);
 
     swChromeTabs.setChecked(prefs.getBoolean("chrome_tabs", false));
-    swVancedPush.setChecked(prefs.getBoolean("rzx_push", false));
-    swMicroGPush.setChecked(prefs.getBoolean("supportwanz_push", false));
+    swVancedPush.setChecked(prefs.getBoolean("valora_push", false));
     swFirebase.setChecked(prefs.getBoolean("firebase", false));
 
     if (btnBack != null) {
@@ -87,8 +84,7 @@ protected void onCreate(Bundle savedInstanceState) {
     }
 
     setSwitchListener(swChromeTabs, "chrome_tabs", "Chrome Custom Tabs");
-    setSwitchListener(swVancedPush, "rzx_push", "Notif Rz YouTube X Premium");
-    setSwitchListener(swMicroGPush, "supportwanz_push", "Notif Support Wanz");
+    setSwitchListener(swVancedPush, "valora_push", "Notifikasi Push Valora");
     setSwitchListener(swFirebase, "firebase", "Analisis Firebase");
 
     updateNotificationStatus();
@@ -96,29 +92,17 @@ protected void onCreate(Bundle savedInstanceState) {
 }
 
 private void updateNotificationStatus() {
+    boolean valoraPush = prefs.getBoolean("valora_push", false);
+    boolean valoraUpdate = prefs.getBoolean("valora_update", false);
 
-    boolean rzxPush = prefs.getBoolean("rzx_push", false);
-    boolean supportPush = prefs.getBoolean("supportwanz_push", false);
-
-    boolean rzxUpdate = prefs.getBoolean("rzx_update", false);
-    boolean supportUpdate = prefs.getBoolean("supportwanz_update", false);
-
-    if (rzxPush && rzxUpdate) {
-        showNotification("Rz YouTube X Premium", "Update tersedia", NOTIF_RZX);
+    if (valoraPush && valoraUpdate) {
+        showNotification("Valora", "Update tersedia", NOTIF_VALORA);
     } else {
-        cancelNotification(NOTIF_RZX);
+        cancelNotification(NOTIF_VALORA);
     }
-
-    if (supportPush && supportUpdate) {
-        showNotification("Support Wanz", "Update tersedia", NOTIF_SUPPORTWANZ);
-    } else {
-        cancelNotification(NOTIF_SUPPORTWANZ);
-    }
-
 
     NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-
-    if (!rzxPush && !supportPush) {
+    if (!valoraPush && manager != null) {
         manager.cancel(SUMMARY_ID);
     }
 }
@@ -182,8 +166,7 @@ private void showNotification(String title, String message, int id) {
             .setContentText("Notifikasi aplikasi")
             .setSmallIcon(android.R.drawable.stat_notify_more)
             .setStyle(new Notification.InboxStyle()
-                    .addLine("Rz YouTube X Premium")
-                    .addLine("Support Wanz"))
+                    .addLine("Valora"))
             .setGroup(GROUP_MODWANZ)
             .setGroupSummary(true);
 
@@ -191,15 +174,9 @@ private void showNotification(String title, String message, int id) {
 }
 
 public void setUpdateStatus(String app, boolean update) {
-
-    if (app.equals("rzx")) {
-        prefs.edit().putBoolean("rzx_update", update).apply();
+    if (app != null && app.toLowerCase().contains("valora")) {
+        prefs.edit().putBoolean("valora_update", update).apply();
     }
-
-    if (app.equals("support")) {
-        prefs.edit().putBoolean("supportwanz_update", update).apply();
-    }
-
     updateNotificationStatus();
 }
 
@@ -229,12 +206,7 @@ public void openCustomUrl(View v) {
 }
 
 private void openLink(String url) {
-    try {
-        Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(url));
-        startActivity(i);
-    } catch (Exception e) {
-        Toast.makeText(this, "Tidak dapat membuka link", Toast.LENGTH_SHORT).show();
-    }
+    LinkHelper.openUrl(this, url);
 }
 
 public void openInstagram(View v) { openLink("https://instagram.com/modwanz"); }
@@ -320,7 +292,6 @@ private void applySettingsTheme() {
 
     ThemeHelper.tintSwitch(swChromeTabs, accent);
     ThemeHelper.tintSwitch(swVancedPush, accent);
-    ThemeHelper.tintSwitch(swMicroGPush, accent);
     ThemeHelper.tintSwitch(swFirebase, accent);
 }
 

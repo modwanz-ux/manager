@@ -10,18 +10,15 @@ import android.content.SharedPreferences;
 public class UpdateNotifier {
 
     public static void check(Context c, AppModel m, String installedVersion) {
+        if (m == null || m.name == null) return;
 
         SharedPreferences prefs =
                 c.getSharedPreferences("modwanz_prefs", Context.MODE_PRIVATE);
 
         boolean allowNotification = false;
 
-        if (m.name.equalsIgnoreCase("Rz YouTube X Premium")) {
-            allowNotification = prefs.getBoolean("rzx_push", false);
-        }
-
-        if (m.name.equalsIgnoreCase("Support Wanz")) {
-            allowNotification = prefs.getBoolean("supportwanz_push", false);
+        if (m.name.toLowerCase().contains("valora")) {
+            allowNotification = prefs.getBoolean("valora_push", false);
         }
 
         NotificationManager nm =
@@ -35,26 +32,17 @@ public class UpdateNotifier {
             return;
         }
 
-        if (installedVersion == null) {
-            nm.cancel(m.name.hashCode());
-            prefs.edit().putBoolean("notif_" + m.name, false).apply();
-            return;
-        }
-
-        if (installedVersion.equals(m.latest)) {
+        if (installedVersion == null || installedVersion.equals(m.latest)) {
             nm.cancel(m.name.hashCode());
             prefs.edit().putBoolean("notif_" + m.name, false).apply();
             return;
         }
 
         boolean shown = prefs.getBoolean("notif_" + m.name, false);
-
         if (shown) return;
 
         String CHANNEL_ID = "modwanz_push_channel";
-
         Notification.Builder builder;
-
         if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
             builder = new Notification.Builder(c, CHANNEL_ID);
         } else {
@@ -71,14 +59,13 @@ public class UpdateNotifier {
                 PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
         );
 
-        Notification n =
-                builder
-                        .setContentTitle(m.name)
-                        .setContentText("Update tersedia")
-                        .setSmallIcon(R.drawable.ic_update)
-                        .setAutoCancel(true)
-                        .setContentIntent(pendingIntent)
-                        .build();
+        Notification n = builder
+                .setContentTitle(m.name)
+                .setContentText("Update tersedia")
+                .setSmallIcon(R.drawable.ic_update)
+                .setAutoCancel(true)
+                .setContentIntent(pendingIntent)
+                .build();
 
         if (android.os.Build.VERSION.SDK_INT >= 33) {
             if (c.checkSelfPermission(android.Manifest.permission.POST_NOTIFICATIONS)
@@ -88,7 +75,6 @@ public class UpdateNotifier {
         }
 
         nm.notify(m.name.hashCode(), n);
-
         prefs.edit().putBoolean("notif_" + m.name, true).apply();
     }
 }

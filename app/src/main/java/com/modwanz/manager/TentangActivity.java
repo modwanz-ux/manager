@@ -99,16 +99,6 @@ public class TentangActivity extends Activity {
     }
 
     private void openGithub() {
-        try {
-            Intent i = new Intent(Intent.ACTION_VIEW,
-                    Uri.parse("https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/LICENSE"));
-
-            if (i.resolveActivity(getPackageManager()) != null) {
-                startActivity(i);
-            }
-
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
+        LinkHelper.openUrl(this, "https://raw.githubusercontent.com/modwanz/modwanzmanager/refs/heads/main/LICENSE");
     }
 }

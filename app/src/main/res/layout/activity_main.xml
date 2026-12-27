@@ -71,21 +71,19 @@
                     android:textSize="12sp"
                     android:textStyle="bold" />
 
-                <!-- Accordion List Container -->
                 <LinearLayout
                     android:id="@+id/appsContainer"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical" />
 
-                <!-- Legacy ListView kept hidden for compatibility -->
                 <ListView
                     android:id="@+id/listApps"
                     android:layout_width="match_parent"
                     android:layout_height="1dp"
                     android:visibility="gone" />
 
-                <!-- SECTION 2: DUKUNG KAMI -->
+                <!-- SECTION 2: WEBSITE -->
                 <TextView
                     android:id="@+id/tvSupportHeader"
                     android:layout_width="match_parent"
@@ -93,7 +91,7 @@
                     android:letterSpacing="0.06"
                     android:paddingTop="18dp"
                     android:paddingBottom="10dp"
-                    android:text="DUKUNG KAMI"
+                    android:text="WEBSITE"
                     android:textColor="#6AFF2E"
                     android:textSize="12sp"
                     android:textStyle="bold" />
@@ -118,7 +116,7 @@
                             android:id="@+id/ivSupport1"
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:src="@drawable/ic_heart_support" />
+                            android:src="@drawable/ic_globe" />
 
                         <TextView
                             android:id="@+id/tvSupport1"
@@ -146,7 +144,7 @@
                             android:id="@+id/ivSupport2"
                             android:layout_width="32dp"
                             android:layout_height="32dp"
-                            android:src="@drawable/ic_shield_support" />
+                            android:src="@drawable/ic_github" />
 
                         <TextView
                             android:id="@+id/tvSupport2"
@@ -160,7 +158,7 @@
                     </LinearLayout>
                 </LinearLayout>
 
-                <!-- SECTION 3: MEDIA SOSIAL (4x2 Grid) -->
+                <!-- SECTION 3: MEDIA SOSIAL (Instagram, Telegram, WhatsApp, Facebook) -->
                 <TextView
                     android:id="@+id/tvSocialHeader"
                     android:layout_width="match_parent"
@@ -191,54 +189,6 @@
                             android:layout_height="28dp"
                             android:src="@drawable/ic_instagram" />
                     </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/tileYoutube"
-                        android:layout_width="0dp"
-                        android:layout_height="72dp"
-                        android:layout_margin="5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_vm_tile"
-                        android:gravity="center">
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:src="@drawable/ic_youtube" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/tileGithub"
-                        android:layout_width="0dp"
-                        android:layout_height="72dp"
-                        android:layout_margin="5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_vm_tile"
-                        android:gravity="center">
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:src="@drawable/ic_github" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/tileWeb"
-                        android:layout_width="0dp"
-                        android:layout_height="72dp"
-                        android:layout_margin="5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_vm_tile"
-                        android:gravity="center">
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:src="@drawable/ic_globe" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
 
                     <LinearLayout
                         android:id="@+id/tileTelegram"
@@ -280,20 +230,6 @@
                             android:layout_width="28dp"
                             android:layout_height="28dp"
                             android:src="@drawable/ic_facebook" />
-                    </LinearLayout>
-
-                    <LinearLayout
-                        android:id="@+id/tileAbout"
-                        android:layout_width="0dp"
-                        android:layout_height="72dp"
-                        android:layout_margin="5dp"
-                        android:layout_weight="1"
-                        android:background="@drawable/bg_vm_tile"
-                        android:gravity="center">
-                        <ImageView
-                            android:layout_width="28dp"
-                            android:layout_height="28dp"
-                            android:src="@drawable/ic_info" />
                     </LinearLayout>
                 </LinearLayout>
 

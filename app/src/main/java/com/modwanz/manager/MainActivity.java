@@ -549,22 +549,9 @@ public class MainActivity extends Activity {
 		bindLink(R.id.cardSupport1, "https://modwanz.blogspot.com");
 		bindLink(R.id.cardSupport2, "https://github.com/modwanz-ux/manager");
 		bindLink(R.id.tileInstagram, "https://instagram.com/modwanz");
-		bindLink(R.id.tileYoutube, "https://youtube.com/@modwanz");
-		bindLink(R.id.tileGithub, "https://github.com/modwanz");
-		bindLink(R.id.tileWeb, "https://modwanz.blogspot.com");
-		bindLink(R.id.tileTelegram, "https://t.me/modwanz");
+								bindLink(R.id.tileTelegram, "https://t.me/modwanz");
 		bindLink(R.id.tileWhatsapp, "https://whatsapp.com/channel/0029VbCTXxT0VycBrYm8cN3m");
 		bindLink(R.id.tileFacebook, "https://facebook.com/modwanz");
-
-		View tileAbout = findViewById(R.id.tileAbout);
-		if (tileAbout != null) {
-			tileAbout.setOnClickListener(new View.OnClickListener() {
-				@Override
-				public void onClick(View v) {
-					startActivity(new Intent(MainActivity.this, TentangActivity.class));
-				}
-			});
-		}
 
 		applyThemeColors();
 	}
@@ -575,11 +562,7 @@ public class MainActivity extends Activity {
 			v.setOnClickListener(new View.OnClickListener() {
 				@Override
 				public void onClick(View view) {
-					try {
-						startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url)));
-					} catch (Exception e) {
-						Toast.makeText(MainActivity.this, "Tidak dapat membuka tautan", Toast.LENGTH_SHORT).show();
-					}
+					LinkHelper.openUrl(MainActivity.this, url);
 				}
 			});
 		}
@@ -609,8 +592,7 @@ public class MainActivity extends Activity {
 
 		int[] tiles = new int[]{
 			R.id.cardSupport1, R.id.cardSupport2,
-			R.id.tileInstagram, R.id.tileYoutube, R.id.tileGithub, R.id.tileWeb,
-			R.id.tileTelegram, R.id.tileWhatsapp, R.id.tileFacebook, R.id.tileAbout
+			R.id.tileInstagram, R.id.tileTelegram, R.id.tileWhatsapp, R.id.tileFacebook
 		};
 		for (int id : tiles) {
 			View tile = findViewById(id);
