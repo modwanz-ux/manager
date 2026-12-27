@@ -300,6 +300,8 @@ public class SettingsActivity extends Activity {
         if (root != null) root.setBackgroundColor(bg);
 
         if (btnBack != null) btnBack.setColorFilter(primaryTxt);
+        View div = findViewById(R.id.dividerSettings);
+        if (div != null) div.setBackgroundColor(ThemeHelper.getDividerColor(this));
 
         TextView h1 = findViewById(R.id.tvHeaderPerilaku);
         TextView h2 = findViewById(R.id.tvHeaderPenampilan);
@@ -434,14 +436,17 @@ public class SettingsActivity extends Activity {
         final int accent = ThemeHelper.getAccentColor(this);
         float d = getResources().getDisplayMetrics().density;
 
+        int sheetBg = ThemeHelper.getCardColor(this);
+        int sheetTxt = ThemeHelper.getPrimaryTextColor(this);
+
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
-        root.setBackgroundColor(Color.parseColor("#121212"));
+        root.setBackground(ThemeHelper.createTopRoundedDrawable(sheetBg, 18f, this));
         root.setPadding((int)(20*d), (int)(18*d), (int)(20*d), (int)(18*d));
 
         TextView tvTitle = new TextView(this);
         tvTitle.setText(title);
-        tvTitle.setTextColor(Color.WHITE);
+        tvTitle.setTextColor(sheetTxt);
         tvTitle.setTextSize(19f);
         tvTitle.setGravity(Gravity.CENTER);
         tvTitle.setPadding(0, 0, 0, (int)(14*d));
@@ -453,7 +458,7 @@ public class SettingsActivity extends Activity {
             RadioButton rb = new RadioButton(this);
             rb.setId(1000 + i);
             rb.setText("   " + options[i]);
-            rb.setTextColor(Color.WHITE);
+            rb.setTextColor(sheetTxt);
             rb.setTextSize(15f);
             rb.setPadding((int)(4*d), (int)(12*d), (int)(4*d), (int)(12*d));
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
@@ -502,7 +507,20 @@ public class SettingsActivity extends Activity {
         final TextView tvPickerTitle = view.findViewById(R.id.tvPickerTitle);
         ImageView btnClose = view.findViewById(R.id.btnClosePicker);
 
-        if (tvPickerTitle != null) tvPickerTitle.setText(LangHelper.t(this, "Aksen Warna", "Accent Color"));
+        int dlgTxt = ThemeHelper.getPrimaryTextColor(this);
+        View rootDlg = view.findViewById(R.id.rootAccentDialog);
+        if (rootDlg != null) rootDlg.setBackground(ThemeHelper.createDialogDrawable(this));
+        View divHex = view.findViewById(R.id.dividerHex);
+        if (divHex != null) divHex.setBackgroundColor(ThemeHelper.getDividerColor(this));
+        if (tvPickerTitle != null) {
+            tvPickerTitle.setText(LangHelper.t(this, "Aksen Warna", "Accent Color"));
+            tvPickerTitle.setTextColor(dlgTxt);
+        }
+        if (etHex != null) {
+            etHex.setTextColor(dlgTxt);
+            etHex.setHintTextColor(ThemeHelper.getSecondaryTextColor(this));
+        }
+        if (btnClose != null) btnClose.setColorFilter(dlgTxt);
         if (btnReset != null) btnReset.setText(LangHelper.t(this, "ATUR ULANG", "RESET"));
         if (btnSave != null) btnSave.setText(LangHelper.t(this, "SIMPAN", "SAVE"));
 

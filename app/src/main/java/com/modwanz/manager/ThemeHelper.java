@@ -4,6 +4,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.content.res.ColorStateList;
+import android.content.res.Configuration;
 import android.graphics.Color;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.GradientDrawable;
@@ -68,23 +69,43 @@ public class ThemeHelper {
     }
 
     public static boolean isLightMode(Context c) {
-        return getThemeMode(c) == 1;
+        int mode = getThemeMode(c);
+        if (mode == 1) return true;
+        if (mode == 2) return false;
+        int nightFlags = c.getResources().getConfiguration().uiMode & Configuration.UI_MODE_NIGHT_MASK;
+        return nightFlags != Configuration.UI_MODE_NIGHT_YES;
+    }
+
+    public static int getDialogTheme(Context c) {
+        return isLightMode(c)
+                ? android.R.style.Theme_DeviceDefault_Light_Dialog_Alert
+                : android.R.style.Theme_DeviceDefault_Dialog_Alert;
+    }
+
+    public static int getPopupTheme(Context c) {
+        return isLightMode(c)
+                ? android.R.style.Theme_DeviceDefault_Light
+                : android.R.style.Theme_DeviceDefault;
     }
 
     public static int getBgColor(Context c) {
-        return isLightMode(c) ? Color.parseColor("#F4F4F6") : Color.parseColor("#121212");
+        return isLightMode(c) ? Color.parseColor("#F4F5F7") : Color.parseColor("#121212");
     }
 
     public static int getCardColor(Context c) {
         return isLightMode(c) ? Color.parseColor("#FFFFFF") : Color.parseColor("#1C1C1C");
     }
 
+    public static int getDividerColor(Context c) {
+        return isLightMode(c) ? Color.parseColor("#E0E2E6") : Color.parseColor("#2A2A2A");
+    }
+
     public static int getPrimaryTextColor(Context c) {
-        return isLightMode(c) ? Color.parseColor("#121212") : Color.parseColor("#FFFFFF");
+        return isLightMode(c) ? Color.parseColor("#141414") : Color.parseColor("#FFFFFF");
     }
 
     public static int getSecondaryTextColor(Context c) {
-        return isLightMode(c) ? Color.parseColor("#555555") : Color.parseColor("#9E9E9E");
+        return isLightMode(c) ? Color.parseColor("#5F6368") : Color.parseColor("#9E9E9E");
     }
 
     public static int withAlpha(int color, int alpha) {
@@ -103,6 +124,23 @@ public class ThemeHelper {
         return gd;
     }
 
+    public static GradientDrawable createDialogDrawable(Context c) {
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(getCardColor(c));
+        float d = c.getResources().getDisplayMetrics().density;
+        gd.setCornerRadius(18f * d);
+        gd.setStroke((int) Math.max(1, 1f * d), getDividerColor(c));
+        return gd;
+    }
+
+    public static GradientDrawable createTopRoundedDrawable(int color, float radiusDp, Context c) {
+        float r = radiusDp * c.getResources().getDisplayMetrics().density;
+        GradientDrawable gd = new GradientDrawable();
+        gd.setColor(color);
+        gd.setCornerRadii(new float[]{r, r, r, r, 0, 0, 0, 0});
+        return gd;
+    }
+
     public static GradientDrawable createBottomRoundedDrawable(int color, float radiusDp, Context c) {
         float r = radiusDp * c.getResources().getDisplayMetrics().density;
         GradientDrawable gd = new GradientDrawable();
@@ -112,6 +150,7 @@ public class ThemeHelper {
     }
 
     public static void applyStatusBar(Activity act) {
+        boolean light = isLightMode(act);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
             act.getWindow().setStatusBarColor(getBgColor(act));
             act.getWindow().setNavigationBarColor(getBgColor(act));
@@ -119,10 +158,17 @@ public class ThemeHelper {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             View decor = act.getWindow().getDecorView();
             int flags = decor.getSystemUiVisibility();
-            if (isLightMode(act)) {
+            if (light) {
                 flags |= View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
             } else {
                 flags &= ~View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR;
+            }
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                if (light) {
+                    flags |= View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                } else {
+                    flags &= ~View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR;
+                }
             }
             decor.setSystemUiVisibility(flags);
         }
@@ -130,8 +176,9 @@ public class ThemeHelper {
 
     public static void tintSwitch(Switch sw, int accent) {
         if (sw == null) return;
-        int trackOff = Color.parseColor("#3A3A3A");
-        int thumbOff = Color.parseColor("#9E9E9E");
+        boolean light = isLightMode(sw.getContext());
+        int trackOff = light ? Color.parseColor("#CFD4DC") : Color.parseColor("#3A3A3A");
+        int thumbOff = light ? Color.parseColor("#FFFFFF") : Color.parseColor("#9E9E9E");
         int trackOn = withAlpha(accent, 110);
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.M) {
             ColorStateList thumbStates = new ColorStateList(

@@ -25,6 +25,7 @@ import android.view.MenuItem;
 import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.core.content.FileProvider;
 
+import android.view.ContextThemeWrapper;
 import android.view.View;
 
 import org.json.JSONArray;
@@ -166,7 +167,7 @@ public class MainActivity extends Activity {
 		boolean first = prefs.getBoolean(KEY_FIRST, true);
 
 		if (first) {
-			new AlertDialog.Builder(this)
+			new AlertDialog.Builder(this, ThemeHelper.getDialogTheme(this))
 				.setTitle(LangHelper.t(this, "Selamat datang", "Welcome"))
 				.setMessage(LangHelper.t(this,
 					"Pastikan Anda mengunduh aplikasi ini dari modwanz.blogspot.com, server Discord Modwanz, atau Modwanz GitHub.",
@@ -379,7 +380,7 @@ public class MainActivity extends Activity {
 					getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
 
 				if (enableUpdate && serverVersion != currentVersion) {
-					new AlertDialog.Builder(MainActivity.this)
+					new AlertDialog.Builder(MainActivity.this, ThemeHelper.getDialogTheme(MainActivity.this))
 						.setTitle(title)
 						.setMessage(changelog)
 						.setPositiveButton("Update", new android.content.DialogInterface.OnClickListener() {
@@ -390,7 +391,7 @@ public class MainActivity extends Activity {
 						.setNegativeButton(LangHelper.t(MainActivity.this, "Tutup", "Close"), null)
 						.show();
 				} else {
-					new AlertDialog.Builder(MainActivity.this)
+					new AlertDialog.Builder(MainActivity.this, ThemeHelper.getDialogTheme(MainActivity.this))
 						.setTitle("Modwanz Manager")
 						.setMessage(LangHelper.t(MainActivity.this, "Anda telah menggunakan versi terbaru aplikasi.", "You are already using the latest version."))
 						.setPositiveButton("OK", null)
@@ -505,7 +506,8 @@ public class MainActivity extends Activity {
 			btnOverflow.setOnClickListener(new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
-					PopupMenu popup = new PopupMenu(MainActivity.this, v);
+					Context wrapper = new ContextThemeWrapper(MainActivity.this, ThemeHelper.getPopupTheme(MainActivity.this));
+					PopupMenu popup = new PopupMenu(wrapper, v);
 					popup.getMenuInflater().inflate(R.menu.main_menu, popup.getMenu());
 					localizeMenu(popup.getMenu());
 					popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
@@ -582,10 +584,14 @@ public class MainActivity extends Activity {
 			if (tile != null) tile.setBackground(ThemeHelper.createRoundedDrawable(card, 14f, this));
 		}
 
-		ImageView iv1 = findViewById(R.id.ivSupport1);
-		ImageView iv2 = findViewById(R.id.ivSupport2);
-		if (iv1 != null) iv1.setColorFilter(primaryTxt);
-		if (iv2 != null) iv2.setColorFilter(primaryTxt);
+		int[] iconIds = new int[]{
+			R.id.ivSupport1, R.id.ivSupport2,
+			R.id.ivInstagram, R.id.ivTelegram, R.id.ivWhatsapp, R.id.ivFacebook
+		};
+		for (int id : iconIds) {
+			ImageView iv = findViewById(id);
+			if (iv != null) iv.setColorFilter(primaryTxt);
+		}
 
 		if (swipeRefresh != null) {
 			swipeRefresh.setColorSchemeColors(accent);

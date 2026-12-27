@@ -476,11 +476,21 @@ public class AppAdapter extends BaseAdapter {
         final TextView btnCancel = v.findViewById(R.id.btnCancel);
         final ImageView icon = v.findViewById(R.id.dialogIcon);
 
+        int dlgPrimary = ThemeHelper.getPrimaryTextColor(c);
+        int dlgSecondary = ThemeHelper.getSecondaryTextColor(c);
+        int dlgAccent = ThemeHelper.getAccentColor(c);
+        v.setBackground(ThemeHelper.createDialogDrawable(c));
         tvTitle.setText(appName);
+        tvTitle.setTextColor(dlgPrimary);
         TextView tvMsg = v.findViewById(R.id.tvMsg);
-        if (tvMsg != null) tvMsg.setText(LangHelper.t(c, "Mohon untuk TIDAK keluar dari aplikasi saat proses ini!", "Please do NOT leave the app during this process!"));
+        if (tvMsg != null) {
+            tvMsg.setText(LangHelper.t(c, "Mohon untuk TIDAK keluar dari aplikasi saat proses ini!", "Please do NOT leave the app during this process!"));
+            tvMsg.setTextColor(dlgSecondary);
+        }
         tvStatus.setText(LangHelper.t(c, "Mengunduh...", "Downloading..."));
+        tvStatus.setTextColor(dlgPrimary);
         btnCancel.setText(LangHelper.t(c, "BATAL", "CANCEL"));
+        btnCancel.setTextColor(dlgAccent);
 
         if (iconUrl != null && iconUrl.startsWith("http")) {
             ImageLoader.load(icon, iconUrl);
@@ -682,8 +692,13 @@ public class AppAdapter extends BaseAdapter {
                 TextView msg   = v.findViewById(R.id.info_message);
                 ImageView img  = v.findViewById(R.id.info_icon);
 
+                v.setBackground(ThemeHelper.createDialogDrawable(ctx));
                 title.setText(o.optString("name", "Info"));
+                title.setTextColor(ThemeHelper.getPrimaryTextColor(ctx));
                 msg.setText(o.optString("changelog", LangHelper.t(ctx, "Tidak ada info", "No info available")));
+                msg.setTextColor(ThemeHelper.getSecondaryTextColor(ctx));
+                TextView btnOk = v.findViewById(R.id.info_ok);
+                if (btnOk != null) btnOk.setTextColor(ThemeHelper.getAccentColor(ctx));
 
                 if (o.optString("icon").startsWith("http")) {
                     ImageLoader.load(img, o.optString("icon"));

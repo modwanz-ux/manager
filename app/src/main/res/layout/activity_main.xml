@@ -169,6 +169,7 @@
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
+                            android:id="@+id/ivInstagram"
                             android:src="@drawable/ic_instagram" />
                     </LinearLayout>
 
@@ -183,6 +184,7 @@
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
+                            android:id="@+id/ivTelegram"
                             android:src="@drawable/ic_telegram" />
                     </LinearLayout>
 
@@ -197,6 +199,7 @@
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
+                            android:id="@+id/ivWhatsapp"
                             android:src="@drawable/ic_whatsapp" />
                     </LinearLayout>
 
@@ -211,6 +214,7 @@
                         <ImageView
                             android:layout_width="28dp"
                             android:layout_height="28dp"
+                            android:id="@+id/ivFacebook"
                             android:src="@drawable/ic_facebook" />
                     </LinearLayout>
                 </LinearLayout>
