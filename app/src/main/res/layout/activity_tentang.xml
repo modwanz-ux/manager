@@ -27,6 +27,7 @@
     <TextView
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
+        android:id="@+id/tvTentangTitle"
         android:text="Tentang"
         android:textColor="#FFFFFF"
         android:textSize="22sp"
@@ -77,6 +78,7 @@
             android:paddingBottom="20dp">
 
             <TextView
+                android:id="@+id/tvTeamTitle"
                 android:text="TIM MODWANZ"
                 android:textColor="#2196F3"
                 android:textStyle="bold"
@@ -107,6 +109,7 @@
             android:paddingBottom="20dp">
 
             <TextView
+                android:id="@+id/tvDevTitle"
                 android:text="PENGEMBANG MANAGER"
                 android:textColor="#2196F3"
                 android:textStyle="bold"
@@ -138,6 +141,7 @@
             android:paddingBottom="20dp">
 
             <TextView
+                android:id="@+id/tvContribTitle"
                 android:text="KONTRIBUTOR LAIN"
                 android:textColor="#2196F3"
                 android:textStyle="bold"

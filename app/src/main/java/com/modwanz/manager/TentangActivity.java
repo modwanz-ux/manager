@@ -25,6 +25,7 @@ public class TentangActivity extends Activity {
         try { getActionBar().hide(); } catch (Exception e) {}
 
         setContentView(R.layout.activity_tentang);
+        applyLanguage();
 
         githubIcon = findViewById(R.id.githubIcon);
         tvGPL = findViewById(R.id.tvGPL);
@@ -96,6 +97,19 @@ public class TentangActivity extends Activity {
         } catch (Exception e) {
             e.printStackTrace();
         }
+    }
+
+    private void applyLanguage() {
+        TextView t1 = findViewById(R.id.tvTentangTitle);
+        TextView t2 = findViewById(R.id.tvTeamTitle);
+        TextView t3 = findViewById(R.id.tvDevTitle);
+        TextView t4 = findViewById(R.id.tvContribTitle);
+        TextView tvVer = findViewById(R.id.tvVersion);
+        if (t1 != null) t1.setText(LangHelper.t(this, "Tentang", "About"));
+        if (t2 != null) t2.setText(LangHelper.t(this, "TIM MODWANZ", "MODWANZ TEAM"));
+        if (t3 != null) t3.setText(LangHelper.t(this, "PENGEMBANG MANAGER", "MANAGER DEVELOPERS"));
+        if (t4 != null) t4.setText(LangHelper.t(this, "KONTRIBUTOR LAIN", "OTHER CONTRIBUTORS"));
+        if (tvVer != null) tvVer.setText(LangHelper.t(this, "Versi 1.4 - ridwanz", "Version 1.4 - ridwanz"));
     }
 
     private void openGithub() {

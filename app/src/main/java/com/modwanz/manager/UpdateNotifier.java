@@ -61,7 +61,7 @@ public class UpdateNotifier {
 
         Notification n = builder
                 .setContentTitle(m.name)
-                .setContentText("Update tersedia")
+                .setContentText(LangHelper.t(c, "Update tersedia", "Update available"))
                 .setSmallIcon(R.drawable.ic_update)
                 .setAutoCancel(true)
                 .setContentIntent(pendingIntent)

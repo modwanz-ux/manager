@@ -50,9 +50,9 @@ public class ThemeHelper {
 
     public static String getThemeModeLabel(Context c) {
         int m = getThemeMode(c);
-        if (m == 1) return "Tema Terang";
-        if (m == 2) return "Tema Gelap";
-        return "Standar Sistem";
+        if (m == 1) return LangHelper.t(c, "Tema Terang", "Light Theme");
+        if (m == 2) return LangHelper.t(c, "Tema Gelap", "Dark Theme");
+        return LangHelper.t(c, "Standar Sistem", "System Default");
     }
 
     public static String getLanguage(Context c) {

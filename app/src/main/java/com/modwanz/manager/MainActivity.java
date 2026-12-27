@@ -167,9 +167,11 @@ public class MainActivity extends Activity {
 
 		if (first) {
 			new AlertDialog.Builder(this)
-				.setTitle("Selamat datang")
-				.setMessage("Pastikan Anda mengunduh aplikasi ini dari modwanz.blogspot.com, server Discord Modwanz, atau Modwanz GitHub.")
-				.setPositiveButton("TUTUP", new android.content.DialogInterface.OnClickListener() {
+				.setTitle(LangHelper.t(this, "Selamat datang", "Welcome"))
+				.setMessage(LangHelper.t(this,
+					"Pastikan Anda mengunduh aplikasi ini dari modwanz.blogspot.com, server Discord Modwanz, atau Modwanz GitHub.",
+					"Make sure you download this app from modwanz.blogspot.com, the Modwanz Discord server, or Modwanz GitHub."))
+				.setPositiveButton(LangHelper.t(this, "TUTUP", "CLOSE"), new android.content.DialogInterface.OnClickListener() {
 					@Override
 					public void onClick(android.content.DialogInterface dialog, int which) {
 						dialog.dismiss();
@@ -186,7 +188,20 @@ public class MainActivity extends Activity {
 	public boolean onCreateOptionsMenu(Menu menu) {
 		MenuInflater inflater = getMenuInflater();
 		inflater.inflate(R.menu.main_menu, menu);
+		localizeMenu(menu);
 		return true;
+	}
+
+	private void localizeMenu(Menu menu) {
+		if (menu == null) return;
+		MenuItem miSettings = menu.findItem(R.id.menu_settings);
+		MenuItem miUpdate = menu.findItem(R.id.menu_update);
+		MenuItem miAbout = menu.findItem(R.id.menu_about);
+		MenuItem miLogs = menu.findItem(R.id.menu_logs);
+		if (miSettings != null) miSettings.setTitle(LangHelper.t(this, "Pengaturan", "Settings"));
+		if (miUpdate != null) miUpdate.setTitle(LangHelper.t(this, "Perbarui Manager", "Update Manager"));
+		if (miAbout != null) miAbout.setTitle(LangHelper.t(this, "Tentang", "About"));
+		if (miLogs != null) miLogs.setTitle(LangHelper.t(this, "Logs", "Logs"));
 	}
 
 	@Override
@@ -198,7 +213,7 @@ public class MainActivity extends Activity {
 				return true;
 
 			case R.id.menu_update:
-				Toast.makeText(this, "Memeriksa pembaruan...", Toast.LENGTH_SHORT).show();
+				Toast.makeText(this, LangHelper.t(this, "Memeriksa pembaruan...", "Checking for updates..."), Toast.LENGTH_SHORT).show();
 				new CheckManagerUpdate().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, UPDATE_JSON);
 				if (swipeRefresh != null) {
 					swipeRefresh.setRefreshing(true);
@@ -212,7 +227,7 @@ public class MainActivity extends Activity {
 				return true;
 
 			case R.id.menu_logs:
-				Toast.makeText(this, "Menampilkan logs...", Toast.LENGTH_SHORT).show();
+				Toast.makeText(this, LangHelper.t(this, "Menampilkan logs...", "Opening logs..."), Toast.LENGTH_SHORT).show();
 				Intent logsIntent = new Intent(MainActivity.this, LogsActivity.class);
 				startActivity(logsIntent);
 				return true;
@@ -242,8 +257,8 @@ public class MainActivity extends Activity {
 
 		protected void onPreExecute() {
 			dialog = new ProgressDialog(MainActivity.this);
-			dialog.setTitle("Mengunduh Update");
-			dialog.setMessage("Sedang mendownload...");
+			dialog.setTitle(LangHelper.t(MainActivity.this, "Mengunduh Update", "Downloading Update"));
+			dialog.setMessage(LangHelper.t(MainActivity.this, "Sedang mendownload...", "Downloading..."));
 			dialog.setProgressStyle(ProgressDialog.STYLE_HORIZONTAL);
 			dialog.setMax(100);
 			dialog.setCancelable(false);
@@ -303,7 +318,7 @@ public class MainActivity extends Activity {
 			if (file != null && file.exists()) {
 				installAPK(file);
 			} else {
-				Toast.makeText(MainActivity.this, "Download gagal", Toast.LENGTH_LONG).show();
+				Toast.makeText(MainActivity.this, LangHelper.t(MainActivity.this, "Download gagal", "Download failed"), Toast.LENGTH_LONG).show();
 			}
 		}
 	}
@@ -323,7 +338,7 @@ public class MainActivity extends Activity {
 
 			startActivity(intent);
 		} catch (Exception e) {
-			Toast.makeText(this, "Tidak dapat membuka installer APK", Toast.LENGTH_LONG).show();
+			Toast.makeText(this, LangHelper.t(this, "Tidak dapat membuka installer APK", "Unable to open APK installer"), Toast.LENGTH_LONG).show();
 			e.printStackTrace();
 		}
 	}
@@ -372,12 +387,12 @@ public class MainActivity extends Activity {
 								new DownloadAPK().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, apk);
 							}
 						})
-						.setNegativeButton("Close", null)
+						.setNegativeButton(LangHelper.t(MainActivity.this, "Tutup", "Close"), null)
 						.show();
 				} else {
 					new AlertDialog.Builder(MainActivity.this)
 						.setTitle("Modwanz Manager")
-						.setMessage("Anda telah menggunakan versi terbaru aplikasi.")
+						.setMessage(LangHelper.t(MainActivity.this, "Anda telah menggunakan versi terbaru aplikasi.", "You are already using the latest version."))
 						.setPositiveButton("OK", null)
 						.show();
 				}
@@ -417,14 +432,14 @@ public class MainActivity extends Activity {
 			}
 
 			if (json == null) {
-				Toast.makeText(MainActivity.this, "Gagal memuat data!", Toast.LENGTH_SHORT).show();
+				Toast.makeText(MainActivity.this, LangHelper.t(MainActivity.this, "Gagal memuat data!", "Failed to load data!"), Toast.LENGTH_SHORT).show();
 				return;
 			}
 
 			try {
 				JSONObject root = new JSONObject(json);
 				if (!root.has("apps")) {
-					Toast.makeText(MainActivity.this, "JSON tidak mengandung 'apps'", Toast.LENGTH_SHORT).show();
+					Toast.makeText(MainActivity.this, LangHelper.t(MainActivity.this, "JSON tidak mengandung 'apps'", "JSON does not contain 'apps'"), Toast.LENGTH_SHORT).show();
 					return;
 				}
 
@@ -492,6 +507,7 @@ public class MainActivity extends Activity {
 				public void onClick(View v) {
 					PopupMenu popup = new PopupMenu(MainActivity.this, v);
 					popup.getMenuInflater().inflate(R.menu.main_menu, popup.getMenu());
+					localizeMenu(popup.getMenu());
 					popup.setOnMenuItemClickListener(new PopupMenu.OnMenuItemClickListener() {
 						@Override
 						public boolean onMenuItemClick(MenuItem item) {
@@ -541,10 +557,20 @@ public class MainActivity extends Activity {
 		ImageView btnOverflow = findViewById(R.id.btnOverflow);
 		if (btnOverflow != null) btnOverflow.setColorFilter(primaryTxt);
 
-		int[] headers = new int[]{R.id.tvHeader, R.id.tvSupportHeader, R.id.tvSocialHeader};
-		for (int id : headers) {
-			TextView tv = findViewById(id);
-			if (tv != null) tv.setTextColor(accent);
+		TextView tvHeader = findViewById(R.id.tvHeader);
+		TextView tvSupportHeader = findViewById(R.id.tvSupportHeader);
+		TextView tvSocialHeader = findViewById(R.id.tvSocialHeader);
+		if (tvHeader != null) {
+			tvHeader.setText(LangHelper.t(this, "APLIKASI", "APPS"));
+			tvHeader.setTextColor(accent);
+		}
+		if (tvSupportHeader != null) {
+			tvSupportHeader.setText(LangHelper.t(this, "WEBSITE", "WEBSITE"));
+			tvSupportHeader.setTextColor(accent);
+		}
+		if (tvSocialHeader != null) {
+			tvSocialHeader.setText(LangHelper.t(this, "MEDIA SOSIAL", "SOCIAL MEDIA"));
+			tvSocialHeader.setTextColor(accent);
 		}
 
 		int[] tiles = new int[]{

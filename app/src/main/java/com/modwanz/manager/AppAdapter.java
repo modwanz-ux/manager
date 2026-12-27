@@ -155,16 +155,18 @@ public class AppAdapter extends BaseAdapter {
         final int newColor;
         final int targetIcon;
 
+        h.latest.setText(LangHelper.t(c, "Terbaru: ", "Latest: ") + m.latest);
+
         if (installedVersion == null) {
-            newText = "Tidak tersedia";
+            newText = LangHelper.t(c, "Tidak tersedia", "Unavailable");
             newColor = Color.parseColor("#e61919");
             targetIcon = R.drawable.ic_download;
         } else if (installedVersion.equals(latestVersion)) {
-            newText = "Terpasang";
+            newText = LangHelper.t(c, "Terpasang", "Installed");
             newColor = Color.parseColor("#4CAF50");
             targetIcon = R.drawable.ic_uninstall;
         } else {
-            newText = "Update tersedia";
+            newText = LangHelper.t(c, "Update tersedia", "Update available");
             newColor = Color.parseColor("#F44336");
             targetIcon = R.drawable.ic_update;
         }
@@ -241,7 +243,7 @@ public class AppAdapter extends BaseAdapter {
 
         h.title.setText(m.name);
         h.desc.setText(m.description);
-        h.latest.setText("Terbaru: " + m.latest);
+        h.latest.setText(LangHelper.t(c, "Terbaru: ", "Latest: ") + m.latest);
 
         applyThemeToCard(convertView);
 
@@ -321,7 +323,7 @@ public class AppAdapter extends BaseAdapter {
 
                         android.app.Notification n = builder
                                 .setContentTitle(m.name)
-                                .setContentText("Update tersedia")
+                                .setContentText(LangHelper.t(c, "Update tersedia", "Update available"))
                                 .setSmallIcon(R.drawable.ic_update)
                                 .setAutoCancel(true)
                                 .setContentIntent(pendingIntent)
@@ -352,14 +354,14 @@ public class AppAdapter extends BaseAdapter {
                             fallback.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                             c.startActivity(fallback);
                         } catch (Exception ex2) {
-                            Toast.makeText(c, "Gagal membuka dialog uninstall", Toast.LENGTH_SHORT).show();
+                            Toast.makeText(c, LangHelper.t(c, "Gagal membuka dialog uninstall", "Failed to open uninstall dialog"), Toast.LENGTH_SHORT).show();
                         }
                     }
                     return;
                 }
 
                 if (m.apk == null || m.apk.trim().equals("")) {
-                    Toast.makeText(c, "URL tidak valid", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(c, LangHelper.t(c, "URL tidak valid", "Invalid URL"), Toast.LENGTH_SHORT).show();
                     return;
                 }
                 showDownloadDialog(m.apk, m.name + ".apk", m.name, m.icon);
@@ -371,7 +373,7 @@ public class AppAdapter extends BaseAdapter {
             public void onClick(View v) {
                 animateIconTap(v);
                 if (m.infoKey == null || m.infoKey.trim().equals("")) {
-                    Toast.makeText(c, "Info tidak tersedia", Toast.LENGTH_SHORT).show();
+                    Toast.makeText(c, LangHelper.t(c, "Info tidak tersedia", "Info unavailable"), Toast.LENGTH_SHORT).show();
                     return;
                 }
 
@@ -399,7 +401,10 @@ public class AppAdapter extends BaseAdapter {
         final ImageView icon = v.findViewById(R.id.dialogIcon);
 
         tvTitle.setText(appName);
-        tvStatus.setText("Mengunduh...");
+        TextView tvMsg = v.findViewById(R.id.tvMsg);
+        if (tvMsg != null) tvMsg.setText(LangHelper.t(c, "Mohon untuk TIDAK keluar dari aplikasi saat proses ini!", "Please do NOT leave the app during this process!"));
+        tvStatus.setText(LangHelper.t(c, "Mengunduh...", "Downloading..."));
+        btnCancel.setText(LangHelper.t(c, "BATAL", "CANCEL"));
 
         if (iconUrl != null && iconUrl.startsWith("http")) {
             ImageLoader.load(icon, iconUrl);
@@ -505,7 +510,7 @@ public class AppAdapter extends BaseAdapter {
         @Override
         protected void onProgressUpdate(Integer... values) {
             pb.setProgress(values[0]);
-            status.setText("Mengunduh " + fileName + " (" + values[0] + "%)");
+            status.setText(LangHelper.t(c, "Mengunduh ", "Downloading ") + fileName + " (" + values[0] + "%)");
         }
 
         @Override
@@ -515,7 +520,7 @@ public class AppAdapter extends BaseAdapter {
             } catch (Exception ignored) {}
 
             if (result) {
-                Toast.makeText(c, "Download selesai", Toast.LENGTH_SHORT).show();
+                Toast.makeText(c, LangHelper.t(c, "Download selesai", "Download complete"), Toast.LENGTH_SHORT).show();
                 try {
                     File file = new File(c.getExternalFilesDir(null), fileName);
                     Uri uri = FileProvider.getUriForFile(
@@ -533,11 +538,11 @@ public class AppAdapter extends BaseAdapter {
                     notifyDataSetChanged();
                 } catch (Exception e) {
                     Toast.makeText(c,
-                            "Gagal membuka installer: " + e.getMessage(),
+                            LangHelper.t(c, "Gagal membuka installer: ", "Failed to open installer: ") + e.getMessage(),
                             Toast.LENGTH_LONG).show();
                 }
             } else if (!cancelDownload) {
-                Toast.makeText(c, "Gagal mengunduh", Toast.LENGTH_SHORT).show();
+                Toast.makeText(c, LangHelper.t(c, "Gagal mengunduh", "Download failed"), Toast.LENGTH_SHORT).show();
             }
         }
     }
@@ -589,7 +594,7 @@ public class AppAdapter extends BaseAdapter {
         @Override
         protected void onPostExecute(JSONObject o) {
             if (o == null) {
-                Toast.makeText(ctx, "Info tidak tersedia", Toast.LENGTH_SHORT).show();
+                Toast.makeText(ctx, LangHelper.t(c, "Info tidak tersedia", "Info unavailable"), Toast.LENGTH_SHORT).show();
                 return;
             }
 
@@ -602,7 +607,7 @@ public class AppAdapter extends BaseAdapter {
                 ImageView img  = v.findViewById(R.id.info_icon);
 
                 title.setText(o.optString("name", "Info"));
-                msg.setText(o.optString("changelog", "Tidak ada info"));
+                msg.setText(o.optString("changelog", LangHelper.t(ctx, "Tidak ada info", "No info available")));
 
                 if (o.optString("icon").startsWith("http")) {
                     ImageLoader.load(img, o.optString("icon"));
@@ -632,7 +637,7 @@ public class AppAdapter extends BaseAdapter {
                 });
             } catch (Exception e) {
                 Toast.makeText(ctx,
-                        "Gagal parsing info: " + e.getMessage(),
+                        LangHelper.t(ctx, "Gagal parsing info: ", "Failed to parse info: ") + e.getMessage(),
                         Toast.LENGTH_LONG).show();
             }
         }

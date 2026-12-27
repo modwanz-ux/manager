@@ -84,6 +84,7 @@
                     android:paddingEnd="12dp">
 
                     <TextView
+                        android:id="@+id/tvChromeTabsTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Gunakan Chrome Custom Tabs"
@@ -91,6 +92,7 @@
                         android:textSize="15sp" />
 
                     <TextView
+                        android:id="@+id/tvChromeTabsDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingTop="2dp"
@@ -105,7 +107,7 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- 2. Notif Rz YouTube X -->
+            <!-- 2. Notif Valora -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -121,6 +123,7 @@
                     android:paddingEnd="12dp">
 
                     <TextView
+                        android:id="@+id/tvValoraPushTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Notifikasi Push Valora"
@@ -128,6 +131,7 @@
                         android:textSize="15sp" />
 
                     <TextView
+                        android:id="@+id/tvValoraPushDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingTop="2dp"
@@ -142,7 +146,7 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- 4. Analisis Firebase -->
+            <!-- 3. Analisis Firebase -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -158,6 +162,7 @@
                     android:paddingEnd="12dp">
 
                     <TextView
+                        android:id="@+id/tvFirebaseTitle"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:text="Analisis Firebase"
@@ -165,6 +170,7 @@
                         android:textSize="15sp" />
 
                     <TextView
+                        android:id="@+id/tvFirebaseDesc"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:paddingTop="2dp"
@@ -179,7 +185,7 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- 5. Varian -->
+            <!-- 4. Varian -->
             <LinearLayout
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
@@ -187,6 +193,7 @@
                 android:paddingVertical="10dp">
 
                 <TextView
+                    android:id="@+id/tvVariantTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Varian"
@@ -194,6 +201,7 @@
                     android:textSize="15sp" />
 
                 <TextView
+                    android:id="@+id/tvVariantValue"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:paddingTop="2dp"
@@ -202,7 +210,7 @@
                     android:textSize="12sp" />
             </LinearLayout>
 
-            <!-- 6. Hapus file yang diunduh -->
+            <!-- 5. Hapus file yang diunduh -->
             <LinearLayout
                 android:id="@+id/rowClearDownloads"
                 android:layout_width="match_parent"
@@ -212,6 +220,7 @@
                 android:paddingVertical="12dp">
 
                 <TextView
+                    android:id="@+id/tvClearDownloadsTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Hapus file yang diunduh"
@@ -220,6 +229,7 @@
             </LinearLayout>
 
             <View
+                android:id="@+id/dividerSettings"
                 android:layout_width="match_parent"
                 android:layout_height="1dp"
                 android:layout_marginVertical="8dp"
@@ -248,6 +258,7 @@
                 android:paddingVertical="10dp">
 
                 <TextView
+                    android:id="@+id/tvThemeTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Tema"
@@ -274,6 +285,7 @@
                 android:paddingVertical="10dp">
 
                 <TextView
+                    android:id="@+id/tvAccentTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Aksen Warna"
@@ -300,6 +312,7 @@
                 android:paddingVertical="10dp">
 
                 <TextView
+                    android:id="@+id/tvLanguageTitle"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
                     android:text="Bahasa"
