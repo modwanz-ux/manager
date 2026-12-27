@@ -379,7 +379,7 @@ public class MainActivity extends Activity {
 				int currentVersion =
 					getPackageManager().getPackageInfo(getPackageName(), 0).versionCode;
 
-				if (enableUpdate && serverVersion != currentVersion) {
+				if (enableUpdate && serverVersion > currentVersion) {
 					new AlertDialog.Builder(MainActivity.this, ThemeHelper.getDialogTheme(MainActivity.this))
 						.setTitle(title)
 						.setMessage(changelog)

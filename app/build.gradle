@@ -7,8 +7,8 @@ android {
         applicationId "com.modwanz.manager"
         minSdk 16
         targetSdk 33
-        versionCode 9
-        versionName "1.8 - ridwanz"
+        versionCode 10
+        versionName "1.9 - ridwanz"
     }
 
     buildTypes {
