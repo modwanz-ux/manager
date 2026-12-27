@@ -12,6 +12,10 @@ import android.os.AsyncTask;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
+import android.animation.Animator;
+import android.animation.AnimatorListenerAdapter;
+import android.animation.ValueAnimator;
+import android.os.Build;
 import android.view.animation.DecelerateInterpolator;
 import android.widget.BaseAdapter;
 import android.widget.ImageView;
@@ -202,6 +206,9 @@ public class AppAdapter extends BaseAdapter {
 
         if (h.cardContainer != null) {
             h.cardContainer.setBackground(ThemeHelper.createRoundedDrawable(cardBg, 14f, c));
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
+                h.cardContainer.setClipToOutline(true);
+            }
         }
         if (h.expandDrawer != null) {
             h.expandDrawer.setBackground(ThemeHelper.createBottomRoundedDrawable(ThemeHelper.withAlpha(accent, 42), 14f, c));
@@ -213,6 +220,75 @@ public class AppAdapter extends BaseAdapter {
         h.btnDownload.setColorFilter(accent);
         if (h.ivChevron != null) {
             h.ivChevron.setColorFilter(textSecondary);
+        }
+    }
+
+    /**
+     * Animasi buka/tutup drawer kartu yang halus (seperti referensi) tanpa bayangan klik
+     */
+    private void animateDrawer(final View drawer, boolean expand) {
+        Object running = drawer.getTag(R.id.expandDrawer);
+        if (running instanceof ValueAnimator) {
+            ((ValueAnimator) running).cancel();
+        }
+
+        if (expand) {
+            int widthSpec = View.MeasureSpec.makeMeasureSpec(
+                    drawer.getWidth() > 0 ? drawer.getWidth() : ((View) drawer.getParent()).getWidth(),
+                    View.MeasureSpec.EXACTLY);
+            int heightSpec = View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED);
+            drawer.measure(widthSpec, heightSpec);
+            final int targetHeight = drawer.getMeasuredHeight();
+
+            drawer.getLayoutParams().height = 0;
+            drawer.setVisibility(View.VISIBLE);
+
+            ValueAnimator anim = ValueAnimator.ofInt(0, targetHeight);
+            anim.setDuration(180);
+            anim.setInterpolator(new DecelerateInterpolator());
+            anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(ValueAnimator animation) {
+                    drawer.getLayoutParams().height = (Integer) animation.getAnimatedValue();
+                    drawer.requestLayout();
+                }
+            });
+            anim.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    drawer.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    drawer.requestLayout();
+                    drawer.setTag(R.id.expandDrawer, null);
+                }
+            });
+            drawer.setTag(R.id.expandDrawer, anim);
+            anim.start();
+        } else {
+            final int initialHeight = drawer.getHeight();
+            if (initialHeight <= 0) {
+                drawer.setVisibility(View.GONE);
+                return;
+            }
+            ValueAnimator anim = ValueAnimator.ofInt(initialHeight, 0);
+            anim.setDuration(160);
+            anim.setInterpolator(new DecelerateInterpolator());
+            anim.addUpdateListener(new ValueAnimator.AnimatorUpdateListener() {
+                @Override
+                public void onAnimationUpdate(ValueAnimator animation) {
+                    drawer.getLayoutParams().height = (Integer) animation.getAnimatedValue();
+                    drawer.requestLayout();
+                }
+            });
+            anim.addListener(new AnimatorListenerAdapter() {
+                @Override
+                public void onAnimationEnd(Animator animation) {
+                    drawer.setVisibility(View.GONE);
+                    drawer.getLayoutParams().height = ViewGroup.LayoutParams.WRAP_CONTENT;
+                    drawer.setTag(R.id.expandDrawer, null);
+                }
+            });
+            drawer.setTag(R.id.expandDrawer, anim);
+            anim.start();
         }
     }
 
@@ -266,12 +342,12 @@ public class AppAdapter extends BaseAdapter {
                     }
                     boolean nowExp = expandedPositions.contains(pos);
                     if (h.expandDrawer != null) {
-                        h.expandDrawer.setVisibility(nowExp ? View.VISIBLE : View.GONE);
+                        animateDrawer(h.expandDrawer, nowExp);
                     }
                     if (h.ivChevron != null) {
                         h.ivChevron.animate()
                                 .rotation(nowExp ? 180f : 0f)
-                                .setDuration(160)
+                                .setDuration(180)
                                 .setInterpolator(new DecelerateInterpolator())
                                 .start();
                     }
