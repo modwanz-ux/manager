@@ -1,0 +1,201 @@
+<?xml version="1.0" encoding="utf-8"?>
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="#101010">
+
+    <LinearLayout
+        android:orientation="vertical"
+        android:padding="16dp"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content">
+        
+        <!-- BACK BAR -->
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp"
+            android:orientation="horizontal"
+            android:gravity="center_vertical">
+    <ImageView
+        android:id="@+id/btnBack"
+        android:layout_width="28dp"
+        android:layout_height="28dp"
+        android:src="@drawable/ic_arrow_back" 
+        android:tint="#FFFFFF"/>
+
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:text="Tentang"
+        android:textColor="#FFFFFF"
+        android:textSize="22sp"
+        android:paddingLeft="12dp"/>
+</LinearLayout>
+
+        <!-- HEADER CARD -->
+        <LinearLayout
+            android:id="@+id/cardHeader"
+            android:layout_width="match_parent"
+            android:layout_height="80dp"
+            android:gravity="center"
+            android:padding="16dp"
+            android:orientation="vertical"
+            android:background="@drawable/gradient_header"
+            android:layout_marginBottom="20dp"
+            android:elevation="4dp"
+            android:layout_marginTop="10dp">
+
+            <TextView
+                android:id="@+id/tvAppName"
+                android:text="Modwanz Manager"
+                android:textSize="25sp"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" />
+
+            <TextView
+                android:id="@+id/tvVersion"
+                android:text="Versi 1.0 - ridwanz"
+                android:textSize="14sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#E0E0E0" />
+        </LinearLayout>
+
+        <!-- CARD 1 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="@drawable/modwanz"
+            android:elevation="3dp"
+            android:layout_marginBottom="15dp"
+            android:layout_marginTop="5dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:text="TIM MODWANZ"
+                android:textColor="#2196F3"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:text="- Silvina \n- Modwanz \n- WanzApps \n- Ridwan Zaelani"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="6dp"
+                android:textColor="#CCCCCC" />
+
+        </LinearLayout>
+
+
+        <!-- CARD 2 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="@drawable/modwanz"
+            android:elevation="3dp"
+            android:layout_marginBottom="15dp"
+            android:layout_marginTop="5dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:text="PENGEMBANG MANAGER"
+                android:textColor="#2196F3"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:text="- XfileFN (Main Stuff)\n- Crewn (Framework) \n- Mdn (Github) \n- Fyd (UI)"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="6dp"
+                android:textColor="#CCCCCC" />
+
+        </LinearLayout>
+        
+        
+
+            <!-- CARD 3 -->
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:padding="16dp"
+            android:background="@drawable/modwanz"
+            android:elevation="3dp"
+            android:layout_marginBottom="15dp"
+            android:layout_marginTop="5dp"
+            android:paddingBottom="20dp">
+
+            <TextView
+                android:text="KONTRIBUTOR LAIN"
+                android:textColor="#2196F3"
+                android:textStyle="bold"
+                android:textSize="15sp"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+
+            <TextView
+                android:text="- ZxZ (Website) \n- Ajay (Sponsorblock)"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:paddingTop="6dp"
+                android:textColor="#CCCCCC" />
+
+        </LinearLayout>
+
+
+
+
+
+
+
+        <!-- CARD SUMBER -->
+        <LinearLayout
+            android:id="@+id/cardGithub"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal"
+            android:gravity="center"
+            android:padding="16dp"
+            android:background="@drawable/modwanz"
+            android:elevation="3dp"
+            android:layout_marginBottom="20dp"
+            android:clickable="true"
+            android:focusable="true"
+            android:onClick="openGithub">
+                  
+            
+            <ImageView
+                android:id="@+id/githubIcon" 
+                android:src="@drawable/ic_github"
+                android:layout_width="40dp"
+                android:layout_height="40dp"
+                android:tint="#FFFFFF"
+                android:layout_marginRight="15dp" />
+
+            <TextView
+                android:id="@+id/tvGPL"  
+                android:text="GPL"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content" />
+        </LinearLayout>
+
+    </LinearLayout>
+
+</ScrollView>
+
+

@@ -1,0 +1,29 @@
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+
+    <!-- BORDER GRADIENT -->
+    <item>
+        <shape android:shape="rectangle">
+            <gradient
+                android:startColor="#00D2FF"
+                android:centerColor="#7B5CFF"
+                android:endColor="#FF00CC"
+                android:angle="0"/>
+
+            <corners android:radius="28dp"/>
+        </shape>
+    </item>
+
+    <!-- BACKGROUND DALAM -->
+    <item android:left="3dp"
+        android:right="3dp"
+        android:top="3dp"
+        android:bottom="3dp">
+
+        <shape android:shape="rectangle">
+            <solid android:color="#1E1E1E"/>
+            <corners android:radius="26dp"/>
+        </shape>
+
+    </item>
+
+</layer-list>

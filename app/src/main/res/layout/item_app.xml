@@ -1,0 +1,94 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content">
+
+    <LinearLayout
+        android:orientation="horizontal"
+        android:background="@drawable/card_background"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="12dp"
+        android:layout_marginEnd="12dp"
+        android:layout_marginTop="6dp"
+        android:layout_marginBottom="8dp"
+        android:padding="8dp">
+
+        <ImageView
+            android:id="@+id/app_icon"
+            android:layout_width="60dp"
+            android:layout_height="60dp"
+            android:scaleType="centerCrop"/>
+
+        <!-- isi layout tetap -->
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:paddingLeft="12dp">
+
+            <TextView
+                android:id="@+id/app_title"
+                android:text="App Title"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#FFFFFF"
+                android:textSize="18sp"
+                android:textStyle="bold"/>
+
+            <TextView
+                android:id="@+id/app_desc"
+                android:text="Deskripsi aplikasi"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#9FA6B2"
+                android:textSize="14sp"
+                android:paddingTop="2dp"/>
+
+            <TextView
+                android:id="@+id/app_latest"
+                android:text="Terbaru: 0.0.0"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#5DA3FF"
+                android:textSize="14sp"
+                android:paddingTop="6dp"/>
+
+            <TextView
+                android:id="@+id/app_installed"
+                android:text="Terpasang: Tidak tersedia"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textColor="#5DA3FF"
+                android:textSize="14sp"
+                android:paddingTop="2dp"/>
+
+        </LinearLayout>
+
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="wrap_content"
+            android:gravity="center"
+            android:layout_height="match_parent"
+            android:padding="4dp">
+
+            <ImageView
+                android:id="@+id/btn_info"
+                android:src="@drawable/ic_info"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:padding="6dp"/>
+
+            <ImageView
+                android:id="@+id/btn_download"
+                android:src="@drawable/ic_download"
+                android:layout_width="32dp"
+                android:layout_height="32dp"
+                android:padding="6dp"
+                android:layout_marginTop="10dp"/>
+        </LinearLayout>
+
+    </LinearLayout>
+</LinearLayout>

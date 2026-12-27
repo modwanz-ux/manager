@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:orientation="vertical"
+    android:padding="20dp"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:background="@drawable/bg_dialog"
+    android:gravity="center">
+
+    <ImageView
+        android:src="@mipmap/ic_dev"
+        android:layout_width="80dp"
+        android:layout_height="80dp"
+        android:layout_marginBottom="16dp"/>
+        
+            <TextView
+        android:text="Developer 𝕏 Modder"
+        android:textSize="20sp"
+        android:textStyle="bold"
+        android:textColor="#FFFFFF"
+        android:layout_marginBottom="16dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+        
+        
+
+    <TextView
+        android:text="Follow Me"
+        android:textSize="14sp"
+        android:textColor="#2196F3"
+        android:textStyle="bold"
+        android:layout_marginBottom="10dp"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+<LinearLayout
+    android:orientation="horizontal"
+    android:layout_marginTop="5dp"
+    android:gravity="center"
+    android:layout_width="wrap_content"
+    android:layout_height="wrap_content">
+
+    <TextView
+        android:id="@+id/twitter"
+        android:text="𝕏 modwanz"
+        android:textColor="#CCCCCC"
+        android:textStyle="bold"
+        android:layout_marginRight="20dp"
+        android:clickable="true"
+        android:onClick="openTwitter"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/tiktok"
+        android:text="ꚠ project.wanz"
+        android:textColor="#CCCCCC"
+        android:textStyle="bold"
+        android:layout_marginRight="20dp"
+        android:clickable="true"
+        android:onClick="openTikTok"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+    <TextView
+        android:id="@+id/instagram"
+        android:text="🅾 wanz.nation"
+        android:textColor="#CCCCCC"
+        android:textStyle="bold"
+        android:clickable="true"
+        android:onClick="openInstagram"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"/>
+
+</LinearLayout>
+</LinearLayout>
