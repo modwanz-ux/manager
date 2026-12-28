@@ -26,6 +26,15 @@ import androidx.swiperefreshlayout.widget.SwipeRefreshLayout;
 import androidx.core.content.FileProvider;
 
 import android.view.ContextThemeWrapper;
+import android.content.ContentValues;
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.media.MediaScannerConnection;
+import android.os.Environment;
+import android.provider.MediaStore;
+import java.io.OutputStream;
 import android.view.View;
 
 import org.json.JSONArray;
@@ -531,8 +540,15 @@ public class MainActivity extends Activity {
 			});
 		}
 
-		bindLink(R.id.cardSupport1, "https://modwanz.blogspot.com");
-		bindLink(R.id.cardSupport2, "https://github.com/modwanz-ux/manager");
+		View cardCoffee = findViewById(R.id.cardTraktirKopi);
+		if (cardCoffee != null) {
+			cardCoffee.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					showTraktirKopiDialog();
+				}
+			});
+		}
 		bindLink(R.id.tileInstagram, "https://instagram.com/modwanz");
 		bindLink(R.id.tileTelegram, "https://t.me/modwanz");
 		bindLink(R.id.tileWhatsapp, "https://whatsapp.com/channel/0029VbCTXxT0VycBrYm8cN3m");
@@ -577,7 +593,7 @@ public class MainActivity extends Activity {
 			tvHeader.setTextColor(accent);
 		}
 		if (tvSupportHeader != null) {
-			tvSupportHeader.setText(LangHelper.t(this, "WEBSITE", "WEBSITE"));
+			tvSupportHeader.setText(LangHelper.t(this, "TRAKTIR KOPI", "BUY ME A COFFEE"));
 			tvSupportHeader.setTextColor(accent);
 		}
 		if (tvSocialHeader != null) {
@@ -586,7 +602,6 @@ public class MainActivity extends Activity {
 		}
 
 		int[] tiles = new int[]{
-			R.id.cardSupport1, R.id.cardSupport2,
 			R.id.tileInstagram, R.id.tileTelegram, R.id.tileWhatsapp, R.id.tileFacebook
 		};
 		for (int id : tiles) {
@@ -595,12 +610,32 @@ public class MainActivity extends Activity {
 		}
 
 		int[] iconIds = new int[]{
-			R.id.ivSupport1, R.id.ivSupport2,
 			R.id.ivInstagram, R.id.ivTelegram, R.id.ivWhatsapp, R.id.ivFacebook
 		};
 		for (int id : iconIds) {
 			ImageView iv = findViewById(id);
 			if (iv != null) iv.setColorFilter(primaryTxt);
+		}
+
+		boolean lightMode = ThemeHelper.isLightMode(this);
+		View cardCoffee = findViewById(R.id.cardTraktirKopi);
+		ImageView ivCoffee = findViewById(R.id.ivCoffee);
+		TextView tvCoffeeTitle = findViewById(R.id.tvCoffeeTitle);
+		TextView tvCoffeeSub = findViewById(R.id.tvCoffeeSubtitle);
+		int pillBg = lightMode ? Color.parseColor("#181818") : Color.parseColor("#FFFFFF");
+		int pillTitleColor = lightMode ? Color.parseColor("#FFFFFF") : Color.parseColor("#141414");
+		int pillSubColor = lightMode ? Color.parseColor("#B0B0B0") : Color.parseColor("#5F6368");
+		if (cardCoffee != null) {
+			cardCoffee.setBackground(ThemeHelper.createRoundedDrawable(pillBg, 34f, this));
+		}
+		if (ivCoffee != null) ivCoffee.setColorFilter(pillTitleColor);
+		if (tvCoffeeTitle != null) {
+			tvCoffeeTitle.setText(LangHelper.t(this, "Traktir kopi", "Buy me a coffee"));
+			tvCoffeeTitle.setTextColor(pillTitleColor);
+		}
+		if (tvCoffeeSub != null) {
+			tvCoffeeSub.setText(LangHelper.t(this, "Dukung pengembang Modwanz", "Support Modwanz developer"));
+			tvCoffeeSub.setTextColor(pillSubColor);
 		}
 
 		if (swipeRefresh != null) {
@@ -618,4 +653,166 @@ public class MainActivity extends Activity {
 			container.addView(itemView);
 		}
 	}
+
+	private void showTraktirKopiDialog() {
+		View view = getLayoutInflater().inflate(R.layout.dialog_traktir_kopi, null);
+
+		boolean lightMode = ThemeHelper.isLightMode(this);
+		int primaryTxt = ThemeHelper.getPrimaryTextColor(this);
+		int secondaryTxt = ThemeHelper.getSecondaryTextColor(this);
+		float d = getResources().getDisplayMetrics().density;
+
+		View rootDlg = view.findViewById(R.id.rootQrisDialog);
+		if (rootDlg != null) {
+			rootDlg.setBackground(ThemeHelper.createDialogDrawable(this));
+		}
+
+		View cardFrame = view.findViewById(R.id.cardQrisFrame);
+		if (cardFrame != null) {
+			cardFrame.setBackground(ThemeHelper.createRoundedDrawable(Color.WHITE, 16f, this));
+		}
+
+		TextView tvTitle = view.findViewById(R.id.tvQrisTitle);
+		TextView tvMerchantLabel = view.findViewById(R.id.tvMerchantLabel);
+		TextView tvMerchantName = view.findViewById(R.id.tvMerchantName);
+		TextView tvDesc = view.findViewById(R.id.tvQrisDesc);
+		TextView btnSave = view.findViewById(R.id.btnSaveQris);
+		TextView btnShare = view.findViewById(R.id.btnShareQris);
+		TextView tvFooter = view.findViewById(R.id.tvQrisFooter);
+
+		if (tvTitle != null) {
+			tvTitle.setText(LangHelper.t(this, "Dukung Modwanz", "Support Modwanz"));
+			tvTitle.setTextColor(primaryTxt);
+		}
+		if (tvMerchantLabel != null) {
+			tvMerchantLabel.setText(LangHelper.t(this, "Nama merchant", "Merchant name"));
+			tvMerchantLabel.setTextColor(secondaryTxt);
+		}
+		if (tvMerchantName != null) {
+			tvMerchantName.setTextColor(primaryTxt);
+		}
+		if (tvDesc != null) {
+			tvDesc.setText(LangHelper.t(this,
+				"Pindai dengan e-wallet atau m-banking. Nominal bebas.",
+				"Scan with e-wallet or m-banking. Any amount."));
+			tvDesc.setTextColor(secondaryTxt);
+		}
+		if (tvFooter != null) {
+			tvFooter.setText(LangHelper.t(this,
+				"Sukarela, semua fitur tetap gratis.",
+				"Voluntary, all features remain free."));
+			tvFooter.setTextColor(secondaryTxt);
+		}
+
+		if (btnSave != null) {
+			btnSave.setText(LangHelper.t(this, "Simpan QRIS", "Save QRIS"));
+			btnSave.setTextColor(primaryTxt);
+			GradientDrawable outline = new GradientDrawable();
+			outline.setColor(Color.TRANSPARENT);
+			outline.setCornerRadius(22f * d);
+			outline.setStroke((int) Math.max(1, 1.2f * d), ThemeHelper.getDividerColor(this));
+			btnSave.setBackground(outline);
+			btnSave.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					saveQrisToGallery();
+				}
+			});
+		}
+
+		if (btnShare != null) {
+			btnShare.setText(LangHelper.t(this, "Bagikan", "Share"));
+			int solidBg = lightMode ? Color.parseColor("#181818") : Color.parseColor("#FFFFFF");
+			int solidTxt = lightMode ? Color.parseColor("#FFFFFF") : Color.parseColor("#141414");
+			btnShare.setTextColor(solidTxt);
+			btnShare.setBackground(ThemeHelper.createRoundedDrawable(solidBg, 22f, this));
+			btnShare.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					shareQrisImage();
+				}
+			});
+		}
+
+		AlertDialog dialog = new AlertDialog.Builder(this)
+			.setView(view)
+			.setCancelable(true)
+			.create();
+		dialog.show();
+		if (dialog.getWindow() != null) {
+			dialog.getWindow().setBackgroundDrawableResource(android.R.color.transparent);
+			int width = (int) (328 * d);
+			dialog.getWindow().setLayout(width, android.view.ViewGroup.LayoutParams.WRAP_CONTENT);
+		}
+	}
+
+	private void saveQrisToGallery() {
+		try {
+			Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.qris_modwanz);
+			if (bmp == null) {
+				Toast.makeText(this, LangHelper.t(this, "Gagal memuat gambar QRIS", "Failed to load QRIS image"), Toast.LENGTH_SHORT).show();
+				return;
+			}
+			String fileName = "QRIS_MODWANZ_" + System.currentTimeMillis() + ".png";
+
+			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+				ContentValues values = new ContentValues();
+				values.put(MediaStore.Images.Media.DISPLAY_NAME, fileName);
+				values.put(MediaStore.Images.Media.MIME_TYPE, "image/png");
+				values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Modwanz");
+				Uri uri = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+				if (uri != null) {
+					OutputStream os = getContentResolver().openOutputStream(uri);
+					if (os != null) {
+						bmp.compress(Bitmap.CompressFormat.PNG, 100, os);
+						os.flush();
+						os.close();
+					}
+				}
+			} else {
+				File dir = new File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_PICTURES), "Modwanz");
+				if (!dir.exists()) dir.mkdirs();
+				File outFile = new File(dir, fileName);
+				FileOutputStream fos = new FileOutputStream(outFile);
+				bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+				fos.flush();
+				fos.close();
+				MediaScannerConnection.scanFile(this, new String[]{outFile.getAbsolutePath()}, new String[]{"image/png"}, null);
+			}
+
+			Toast.makeText(this,
+				LangHelper.t(this, "QRIS berhasil disimpan ke Galeri", "QRIS saved to Gallery"),
+				Toast.LENGTH_SHORT).show();
+		} catch (Exception e) {
+			Toast.makeText(this,
+				LangHelper.t(this, "Gagal menyimpan QRIS", "Failed to save QRIS"),
+				Toast.LENGTH_SHORT).show();
+		}
+	}
+
+	private void shareQrisImage() {
+		try {
+			Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.qris_modwanz);
+			if (bmp == null) return;
+
+			File outFile = new File(getExternalFilesDir(null), "QRIS_MODWANZ.png");
+			FileOutputStream fos = new FileOutputStream(outFile);
+			bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
+			fos.flush();
+			fos.close();
+
+			Uri uri = FileProvider.getUriForFile(this, getPackageName() + ".provider", outFile);
+			Intent share = new Intent(Intent.ACTION_SEND);
+			share.setType("image/png");
+			share.putExtra(Intent.EXTRA_STREAM, uri);
+			share.putExtra(Intent.EXTRA_TEXT, LangHelper.t(this, "Dukung Modwanz via QRIS (MODWANZ)", "Support Modwanz via QRIS (MODWANZ)"));
+			share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
+			startActivity(Intent.createChooser(share, LangHelper.t(this, "Bagikan QRIS", "Share QRIS")));
+		} catch (Exception e) {
+			Toast.makeText(this,
+				LangHelper.t(this, "Gagal membagikan QRIS", "Failed to share QRIS"),
+				Toast.LENGTH_SHORT).show();
+		}
+	}
+
 }
