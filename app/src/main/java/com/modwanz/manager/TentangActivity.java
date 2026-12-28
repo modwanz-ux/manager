@@ -71,7 +71,7 @@ public class TentangActivity extends Activity {
         if (t2 != null) t2.setText(LangHelper.t(this, "TIM MODWANZ", "MODWANZ TEAM"));
         if (t3 != null) t3.setText(LangHelper.t(this, "PENGEMBANG MANAGER", "MANAGER DEVELOPERS"));
         if (t4 != null) t4.setText(LangHelper.t(this, "KONTRIBUTOR LAIN", "OTHER CONTRIBUTORS"));
-        if (tvVer != null) tvVer.setText(LangHelper.t(this, "Versi 2.0 - ridwanz", "Version 2.0 - ridwanz"));
+        if (tvVer != null) tvVer.setText(LangHelper.t(this, "Versi 2.1 - ridwanz", "Version 2.1 - ridwanz"));
     }
 
     private void applyTheme() {

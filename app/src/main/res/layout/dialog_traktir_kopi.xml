@@ -35,7 +35,7 @@
             android:layout_height="match_parent"
             android:contentDescription="QRIS MODWANZ"
             android:scaleType="fitCenter"
-            android:src="@drawable/qris_modwanz" />
+            android:src="@drawable/qris_dana" />
     </LinearLayout>
 
     <TextView

@@ -540,12 +540,21 @@ public class MainActivity extends Activity {
 			});
 		}
 
-		View cardCoffee = findViewById(R.id.cardTraktirKopi);
-		if (cardCoffee != null) {
-			cardCoffee.setOnClickListener(new View.OnClickListener() {
+		View cardDana = findViewById(R.id.cardDana);
+		if (cardDana != null) {
+			cardDana.setOnClickListener(new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
-					showTraktirKopiDialog();
+					showSupportQrDialog(false);
+				}
+			});
+		}
+		View cardPaypal = findViewById(R.id.cardPaypal);
+		if (cardPaypal != null) {
+			cardPaypal.setOnClickListener(new View.OnClickListener() {
+				@Override
+				public void onClick(View v) {
+					showSupportQrDialog(true);
 				}
 			});
 		}
@@ -593,7 +602,7 @@ public class MainActivity extends Activity {
 			tvHeader.setTextColor(accent);
 		}
 		if (tvSupportHeader != null) {
-			tvSupportHeader.setText(LangHelper.t(this, "TRAKTIR KOPI", "BUY ME A COFFEE"));
+			tvSupportHeader.setText(LangHelper.t(this, "DUKUNG PENGEMBANG", "SUPPORT DEVELOPER"));
 			tvSupportHeader.setTextColor(accent);
 		}
 		if (tvSocialHeader != null) {
@@ -602,7 +611,8 @@ public class MainActivity extends Activity {
 		}
 
 		int[] tiles = new int[]{
-			R.id.tileInstagram, R.id.tileTelegram, R.id.tileWhatsapp, R.id.tileFacebook
+			R.id.tileInstagram, R.id.tileTelegram, R.id.tileWhatsapp, R.id.tileFacebook,
+			R.id.cardDana, R.id.cardPaypal
 		};
 		for (int id : tiles) {
 			View tile = findViewById(id);
@@ -617,26 +627,10 @@ public class MainActivity extends Activity {
 			if (iv != null) iv.setColorFilter(primaryTxt);
 		}
 
-		boolean lightMode = ThemeHelper.isLightMode(this);
-		View cardCoffee = findViewById(R.id.cardTraktirKopi);
-		ImageView ivCoffee = findViewById(R.id.ivCoffee);
-		TextView tvCoffeeTitle = findViewById(R.id.tvCoffeeTitle);
-		TextView tvCoffeeSub = findViewById(R.id.tvCoffeeSubtitle);
-		int pillBg = lightMode ? Color.parseColor("#181818") : Color.parseColor("#FFFFFF");
-		int pillTitleColor = lightMode ? Color.parseColor("#FFFFFF") : Color.parseColor("#141414");
-		int pillSubColor = lightMode ? Color.parseColor("#B0B0B0") : Color.parseColor("#5F6368");
-		if (cardCoffee != null) {
-			cardCoffee.setBackground(ThemeHelper.createRoundedDrawable(pillBg, 34f, this));
-		}
-		if (ivCoffee != null) ivCoffee.setColorFilter(pillTitleColor);
-		if (tvCoffeeTitle != null) {
-			tvCoffeeTitle.setText(LangHelper.t(this, "Traktir kopi", "Buy me a coffee"));
-			tvCoffeeTitle.setTextColor(pillTitleColor);
-		}
-		if (tvCoffeeSub != null) {
-			tvCoffeeSub.setText(LangHelper.t(this, "Dukung pengembang Modwanz", "Support Modwanz developer"));
-			tvCoffeeSub.setTextColor(pillSubColor);
-		}
+		TextView tvDana = findViewById(R.id.tvDanaLabel);
+		TextView tvPaypal = findViewById(R.id.tvPaypalLabel);
+		if (tvDana != null) tvDana.setTextColor(primaryTxt);
+		if (tvPaypal != null) tvPaypal.setTextColor(primaryTxt);
 
 		if (swipeRefresh != null) {
 			swipeRefresh.setColorSchemeColors(accent);
@@ -654,13 +648,16 @@ public class MainActivity extends Activity {
 		}
 	}
 
-	private void showTraktirKopiDialog() {
+	private void showSupportQrDialog(final boolean isPaypal) {
 		View view = getLayoutInflater().inflate(R.layout.dialog_traktir_kopi, null);
 
 		boolean lightMode = ThemeHelper.isLightMode(this);
 		int primaryTxt = ThemeHelper.getPrimaryTextColor(this);
 		int secondaryTxt = ThemeHelper.getSecondaryTextColor(this);
 		float d = getResources().getDisplayMetrics().density;
+
+		final int qrResId = isPaypal ? R.drawable.qr_paypal : R.drawable.qris_dana;
+		final String filePrefix = isPaypal ? "QR_PAYPAL_MODWANZ" : "QRIS_DANA_MODWANZ";
 
 		View rootDlg = view.findViewById(R.id.rootQrisDialog);
 		if (rootDlg != null) {
@@ -672,6 +669,11 @@ public class MainActivity extends Activity {
 			cardFrame.setBackground(ThemeHelper.createRoundedDrawable(Color.WHITE, 16f, this));
 		}
 
+		ImageView ivQr = view.findViewById(R.id.ivQrisImage);
+		if (ivQr != null) {
+			ivQr.setImageResource(qrResId);
+		}
+
 		TextView tvTitle = view.findViewById(R.id.tvQrisTitle);
 		TextView tvMerchantLabel = view.findViewById(R.id.tvMerchantLabel);
 		TextView tvMerchantName = view.findViewById(R.id.tvMerchantName);
@@ -681,20 +683,29 @@ public class MainActivity extends Activity {
 		TextView tvFooter = view.findViewById(R.id.tvQrisFooter);
 
 		if (tvTitle != null) {
-			tvTitle.setText(LangHelper.t(this, "Dukung Modwanz", "Support Modwanz"));
+			tvTitle.setText(isPaypal
+				? LangHelper.t(this, "Dukung via PayPal", "Support via PayPal")
+				: LangHelper.t(this, "Dukung via DANA", "Support via DANA"));
 			tvTitle.setTextColor(primaryTxt);
 		}
 		if (tvMerchantLabel != null) {
-			tvMerchantLabel.setText(LangHelper.t(this, "Nama merchant", "Merchant name"));
+			tvMerchantLabel.setText(isPaypal
+				? LangHelper.t(this, "Akun PayPal", "PayPal account")
+				: LangHelper.t(this, "Nama merchant", "Merchant name"));
 			tvMerchantLabel.setTextColor(secondaryTxt);
 		}
 		if (tvMerchantName != null) {
+			tvMerchantName.setText(isPaypal ? "Ridwan Zaelani" : "MODWANZ");
 			tvMerchantName.setTextColor(primaryTxt);
 		}
 		if (tvDesc != null) {
-			tvDesc.setText(LangHelper.t(this,
-				"Pindai dengan e-wallet atau m-banking. Nominal bebas.",
-				"Scan with e-wallet or m-banking. Any amount."));
+			tvDesc.setText(isPaypal
+				? LangHelper.t(this,
+					"Pindai dengan aplikasi PayPal. Nominal bebas.",
+					"Scan with the PayPal app. Any amount.")
+				: LangHelper.t(this,
+					"Pindai dengan DANA, e-wallet, atau m-banking. Nominal bebas.",
+					"Scan with DANA, e-wallet, or m-banking. Any amount."));
 			tvDesc.setTextColor(secondaryTxt);
 		}
 		if (tvFooter != null) {
@@ -705,7 +716,9 @@ public class MainActivity extends Activity {
 		}
 
 		if (btnSave != null) {
-			btnSave.setText(LangHelper.t(this, "Simpan QRIS", "Save QRIS"));
+			btnSave.setText(isPaypal
+				? LangHelper.t(this, "Simpan QR", "Save QR")
+				: LangHelper.t(this, "Simpan QRIS", "Save QRIS"));
 			btnSave.setTextColor(primaryTxt);
 			GradientDrawable outline = new GradientDrawable();
 			outline.setColor(Color.TRANSPARENT);
@@ -715,7 +728,7 @@ public class MainActivity extends Activity {
 			btnSave.setOnClickListener(new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
-					saveQrisToGallery();
+					saveQrToGallery(qrResId, filePrefix);
 				}
 			});
 		}
@@ -729,7 +742,7 @@ public class MainActivity extends Activity {
 			btnShare.setOnClickListener(new View.OnClickListener() {
 				@Override
 				public void onClick(View v) {
-					shareQrisImage();
+					shareQrImage(qrResId, filePrefix, isPaypal);
 				}
 			});
 		}
@@ -746,14 +759,14 @@ public class MainActivity extends Activity {
 		}
 	}
 
-	private void saveQrisToGallery() {
+	private void saveQrToGallery(int resId, String filePrefix) {
 		try {
-			Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.qris_modwanz);
+			Bitmap bmp = BitmapFactory.decodeResource(getResources(), resId);
 			if (bmp == null) {
-				Toast.makeText(this, LangHelper.t(this, "Gagal memuat gambar QRIS", "Failed to load QRIS image"), Toast.LENGTH_SHORT).show();
+				Toast.makeText(this, LangHelper.t(this, "Gagal memuat gambar QR", "Failed to load QR image"), Toast.LENGTH_SHORT).show();
 				return;
 			}
-			String fileName = "QRIS_MODWANZ_" + System.currentTimeMillis() + ".png";
+			String fileName = filePrefix + "_" + System.currentTimeMillis() + ".png";
 
 			if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
 				ContentValues values = new ContentValues();
@@ -781,21 +794,21 @@ public class MainActivity extends Activity {
 			}
 
 			Toast.makeText(this,
-				LangHelper.t(this, "QRIS berhasil disimpan ke Galeri", "QRIS saved to Gallery"),
+				LangHelper.t(this, "QR berhasil disimpan ke Galeri", "QR saved to Gallery"),
 				Toast.LENGTH_SHORT).show();
 		} catch (Exception e) {
 			Toast.makeText(this,
-				LangHelper.t(this, "Gagal menyimpan QRIS", "Failed to save QRIS"),
+				LangHelper.t(this, "Gagal menyimpan QR", "Failed to save QR"),
 				Toast.LENGTH_SHORT).show();
 		}
 	}
 
-	private void shareQrisImage() {
+	private void shareQrImage(int resId, String filePrefix, boolean isPaypal) {
 		try {
-			Bitmap bmp = BitmapFactory.decodeResource(getResources(), R.drawable.qris_modwanz);
+			Bitmap bmp = BitmapFactory.decodeResource(getResources(), resId);
 			if (bmp == null) return;
 
-			File outFile = new File(getExternalFilesDir(null), "QRIS_MODWANZ.png");
+			File outFile = new File(getExternalFilesDir(null), filePrefix + ".png");
 			FileOutputStream fos = new FileOutputStream(outFile);
 			bmp.compress(Bitmap.CompressFormat.PNG, 100, fos);
 			fos.flush();
@@ -805,14 +818,15 @@ public class MainActivity extends Activity {
 			Intent share = new Intent(Intent.ACTION_SEND);
 			share.setType("image/png");
 			share.putExtra(Intent.EXTRA_STREAM, uri);
-			share.putExtra(Intent.EXTRA_TEXT, LangHelper.t(this, "Dukung Modwanz via QRIS (MODWANZ)", "Support Modwanz via QRIS (MODWANZ)"));
+			share.putExtra(Intent.EXTRA_TEXT, isPaypal
+				? LangHelper.t(this, "Dukung Modwanz via PayPal (Ridwan Zaelani)", "Support Modwanz via PayPal (Ridwan Zaelani)")
+				: LangHelper.t(this, "Dukung Modwanz via DANA / QRIS (MODWANZ)", "Support Modwanz via DANA / QRIS (MODWANZ)"));
 			share.addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION);
-			startActivity(Intent.createChooser(share, LangHelper.t(this, "Bagikan QRIS", "Share QRIS")));
+			startActivity(Intent.createChooser(share, LangHelper.t(this, "Bagikan QR", "Share QR")));
 		} catch (Exception e) {
 			Toast.makeText(this,
-				LangHelper.t(this, "Gagal membagikan QRIS", "Failed to share QRIS"),
+				LangHelper.t(this, "Gagal membagikan QR", "Failed to share QR"),
 				Toast.LENGTH_SHORT).show();
 		}
 	}
-
 }

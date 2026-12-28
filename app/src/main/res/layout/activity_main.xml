@@ -83,65 +83,7 @@
                     android:layout_height="1dp"
                     android:visibility="gone" />
 
-                <!-- SECTION 2: TRAKTIR KOPI -->
-                <TextView
-                    android:id="@+id/tvSupportHeader"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:letterSpacing="0.06"
-                    android:paddingTop="18dp"
-                    android:paddingBottom="10dp"
-                    android:text="TRAKTIR KOPI"
-                    android:textColor="#6AFF2E"
-                    android:textSize="12sp"
-                    android:textStyle="bold" />
-
-                <LinearLayout
-                    android:id="@+id/cardTraktirKopi"
-                    android:layout_width="match_parent"
-                    android:layout_height="68dp"
-                    android:background="@drawable/bg_vm_tile"
-                    android:clickable="true"
-                    android:focusable="false"
-                    android:gravity="center"
-                    android:orientation="horizontal"
-                    android:paddingStart="20dp"
-                    android:paddingEnd="20dp">
-
-                    <ImageView
-                        android:id="@+id/ivCoffee"
-                        android:layout_width="26dp"
-                        android:layout_height="26dp"
-                        android:layout_marginEnd="14dp"
-                        android:contentDescription="Traktir kopi"
-                        android:src="@drawable/ic_coffee" />
-
-                    <LinearLayout
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:orientation="vertical">
-
-                        <TextView
-                            android:id="@+id/tvCoffeeTitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="Traktir kopi"
-                            android:textColor="#141414"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
-
-                        <TextView
-                            android:id="@+id/tvCoffeeSubtitle"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="1dp"
-                            android:text="Dukung pengembang Modwanz"
-                            android:textColor="#5F6368"
-                            android:textSize="12sp" />
-                    </LinearLayout>
-                </LinearLayout>
-
-                <!-- SECTION 3: MEDIA SOSIAL (Instagram, Telegram, WhatsApp, Facebook) -->
+                <!-- SECTION 2: MEDIA SOSIAL -->
                 <TextView
                     android:id="@+id/tvSocialHeader"
                     android:layout_width="match_parent"
@@ -168,9 +110,9 @@
                         android:background="@drawable/bg_vm_tile"
                         android:gravity="center">
                         <ImageView
+                            android:id="@+id/ivInstagram"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:id="@+id/ivInstagram"
                             android:src="@drawable/ic_instagram" />
                     </LinearLayout>
 
@@ -183,9 +125,9 @@
                         android:background="@drawable/bg_vm_tile"
                         android:gravity="center">
                         <ImageView
+                            android:id="@+id/ivTelegram"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:id="@+id/ivTelegram"
                             android:src="@drawable/ic_telegram" />
                     </LinearLayout>
 
@@ -198,9 +140,9 @@
                         android:background="@drawable/bg_vm_tile"
                         android:gravity="center">
                         <ImageView
+                            android:id="@+id/ivWhatsapp"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:id="@+id/ivWhatsapp"
                             android:src="@drawable/ic_whatsapp" />
                     </LinearLayout>
 
@@ -213,10 +155,93 @@
                         android:background="@drawable/bg_vm_tile"
                         android:gravity="center">
                         <ImageView
+                            android:id="@+id/ivFacebook"
                             android:layout_width="28dp"
                             android:layout_height="28dp"
-                            android:id="@+id/ivFacebook"
                             android:src="@drawable/ic_facebook" />
+                    </LinearLayout>
+                </LinearLayout>
+
+                <!-- SECTION 3: DUKUNG PENGEMBANG (DANA & PayPal) -->
+                <TextView
+                    android:id="@+id/tvSupportHeader"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.06"
+                    android:paddingTop="18dp"
+                    android:paddingBottom="10dp"
+                    android:text="DUKUNG PENGEMBANG"
+                    android:textColor="#6AFF2E"
+                    android:textSize="12sp"
+                    android:textStyle="bold" />
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal">
+
+                    <LinearLayout
+                        android:id="@+id/cardDana"
+                        android:layout_width="0dp"
+                        android:layout_height="84dp"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_vm_tile"
+                        android:clickable="true"
+                        android:focusable="false"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp">
+
+                        <ImageView
+                            android:id="@+id/ivDana"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="10dp"
+                            android:contentDescription="DANA"
+                            android:src="@drawable/ic_dana" />
+
+                        <TextView
+                            android:id="@+id/tvDanaLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="DANA"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
+                    </LinearLayout>
+
+                    <LinearLayout
+                        android:id="@+id/cardPaypal"
+                        android:layout_width="0dp"
+                        android:layout_height="84dp"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:background="@drawable/bg_vm_tile"
+                        android:clickable="true"
+                        android:focusable="false"
+                        android:gravity="center"
+                        android:orientation="horizontal"
+                        android:paddingStart="14dp"
+                        android:paddingEnd="14dp">
+
+                        <ImageView
+                            android:id="@+id/ivPaypal"
+                            android:layout_width="34dp"
+                            android:layout_height="34dp"
+                            android:layout_marginEnd="10dp"
+                            android:contentDescription="PayPal"
+                            android:src="@drawable/ic_paypal" />
+
+                        <TextView
+                            android:id="@+id/tvPaypalLabel"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:text="PayPal"
+                            android:textColor="#FFFFFF"
+                            android:textSize="15sp"
+                            android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
