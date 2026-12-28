@@ -620,17 +620,15 @@ public class MainActivity extends Activity {
 		}
 
 		int[] iconIds = new int[]{
-			R.id.ivInstagram, R.id.ivTelegram, R.id.ivWhatsapp, R.id.ivFacebook
+			R.id.ivInstagram, R.id.ivTelegram, R.id.ivWhatsapp, R.id.ivFacebook,
+			R.id.ivDana, R.id.ivPaypal
 		};
 		for (int id : iconIds) {
 			ImageView iv = findViewById(id);
 			if (iv != null) iv.setColorFilter(primaryTxt);
 		}
 
-		TextView tvDana = findViewById(R.id.tvDanaLabel);
-		TextView tvPaypal = findViewById(R.id.tvPaypalLabel);
-		if (tvDana != null) tvDana.setTextColor(primaryTxt);
-		if (tvPaypal != null) tvPaypal.setTextColor(primaryTxt);
+
 
 		if (swipeRefresh != null) {
 			swipeRefresh.setColorSchemeColors(accent);

@@ -183,65 +183,41 @@
                     <LinearLayout
                         android:id="@+id/cardDana"
                         android:layout_width="0dp"
-                        android:layout_height="84dp"
+                        android:layout_height="76dp"
                         android:layout_marginEnd="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_vm_tile"
                         android:clickable="true"
                         android:focusable="false"
                         android:gravity="center"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp">
+                        android:padding="12dp">
 
                         <ImageView
                             android:id="@+id/ivDana"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:layout_marginEnd="10dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
                             android:contentDescription="DANA"
                             android:src="@drawable/ic_dana" />
-
-                        <TextView
-                            android:id="@+id/tvDanaLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="DANA"
-                            android:textColor="#FFFFFF"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
                     </LinearLayout>
 
                     <LinearLayout
                         android:id="@+id/cardPaypal"
                         android:layout_width="0dp"
-                        android:layout_height="84dp"
+                        android:layout_height="76dp"
                         android:layout_marginStart="6dp"
                         android:layout_weight="1"
                         android:background="@drawable/bg_vm_tile"
                         android:clickable="true"
                         android:focusable="false"
                         android:gravity="center"
-                        android:orientation="horizontal"
-                        android:paddingStart="14dp"
-                        android:paddingEnd="14dp">
+                        android:padding="12dp">
 
                         <ImageView
                             android:id="@+id/ivPaypal"
-                            android:layout_width="34dp"
-                            android:layout_height="34dp"
-                            android:layout_marginEnd="10dp"
+                            android:layout_width="32dp"
+                            android:layout_height="32dp"
                             android:contentDescription="PayPal"
                             android:src="@drawable/ic_paypal" />
-
-                        <TextView
-                            android:id="@+id/tvPaypalLabel"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:text="PayPal"
-                            android:textColor="#FFFFFF"
-                            android:textSize="15sp"
-                            android:textStyle="bold" />
                     </LinearLayout>
                 </LinearLayout>
 
