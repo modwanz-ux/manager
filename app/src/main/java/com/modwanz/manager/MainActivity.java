@@ -616,16 +616,17 @@ public class MainActivity extends Activity {
 		};
 		for (int id : tiles) {
 			View tile = findViewById(id);
-			if (tile != null) tile.setBackground(ThemeHelper.createRoundedDrawable(card, 14f, this));
+			if (tile != null) ThemeHelper.applyCardSurface(tile, this);
 		}
 
+		int tileIconColor = ThemeHelper.useAccentTileIcons(this) ? accent : primaryTxt;
 		int[] iconIds = new int[]{
 			R.id.ivInstagram, R.id.ivTelegram, R.id.ivWhatsapp, R.id.ivFacebook,
 			R.id.ivDana, R.id.ivPaypal
 		};
 		for (int id : iconIds) {
 			ImageView iv = findViewById(id);
-			if (iv != null) iv.setColorFilter(primaryTxt);
+			if (iv != null) iv.setColorFilter(tileIconColor);
 		}
 
 

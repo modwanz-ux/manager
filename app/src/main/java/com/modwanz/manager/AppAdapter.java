@@ -205,13 +205,10 @@ public class AppAdapter extends BaseAdapter {
         int textSecondary = ThemeHelper.getSecondaryTextColor(c);
 
         if (h.cardContainer != null) {
-            h.cardContainer.setBackground(ThemeHelper.createRoundedDrawable(cardBg, 14f, c));
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.LOLLIPOP) {
-                h.cardContainer.setClipToOutline(true);
-            }
+            ThemeHelper.applyCardSurface(h.cardContainer, c);
         }
         if (h.expandDrawer != null) {
-            h.expandDrawer.setBackground(ThemeHelper.createBottomRoundedDrawable(ThemeHelper.withAlpha(accent, 42), 14f, c));
+            h.expandDrawer.setBackground(ThemeHelper.createStyledDrawerDrawable(c, accent));
         }
         h.title.setTextColor(textPrimary);
         h.desc.setTextColor(textSecondary);

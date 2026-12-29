@@ -185,32 +185,7 @@
                     android:layout_height="wrap_content" />
             </LinearLayout>
 
-            <!-- 4. Varian -->
-            <LinearLayout
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:paddingVertical="10dp">
-
-                <TextView
-                    android:id="@+id/tvVariantTitle"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:text="Varian"
-                    android:textColor="#FFFFFF"
-                    android:textSize="15sp" />
-
-                <TextView
-                    android:id="@+id/tvVariantValue"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:paddingTop="2dp"
-                    android:text="nonroot"
-                    android:textColor="#9E9E9E"
-                    android:textSize="12sp" />
-            </LinearLayout>
-
-            <!-- 5. Hapus file yang diunduh -->
+            <!-- 4. Hapus file yang diunduh -->
             <LinearLayout
                 android:id="@+id/rowClearDownloads"
                 android:layout_width="match_parent"
@@ -325,6 +300,33 @@
                     android:layout_height="wrap_content"
                     android:paddingTop="2dp"
                     android:text="Standar Sistem"
+                    android:textColor="#9E9E9E"
+                    android:textSize="12sp" />
+            </LinearLayout>
+
+            <!-- Gaya Tampilan -->
+            <LinearLayout
+                android:id="@+id/rowDisplayStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:background="?android:attr/selectableItemBackground"
+                android:orientation="vertical"
+                android:paddingVertical="10dp">
+
+                <TextView
+                    android:id="@+id/tvDisplayStyleTitle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="Gaya Tampilan"
+                    android:textColor="#FFFFFF"
+                    android:textSize="15sp" />
+
+                <TextView
+                    android:id="@+id/tvDisplayStyleValue"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:paddingTop="2dp"
+                    android:text="Klasik Modwanz"
                     android:textColor="#9E9E9E"
                     android:textSize="12sp" />
             </LinearLayout>

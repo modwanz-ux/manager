@@ -89,15 +89,31 @@ public class ThemeHelper {
     }
 
     public static int getBgColor(Context c) {
-        return isLightMode(c) ? Color.parseColor("#F4F5F7") : Color.parseColor("#121212");
+        return DisplayStyleHelper.getBgColor(c);
     }
 
     public static int getCardColor(Context c) {
-        return isLightMode(c) ? Color.parseColor("#FFFFFF") : Color.parseColor("#1C1C1C");
+        return DisplayStyleHelper.getCardColor(c);
     }
 
     public static int getDividerColor(Context c) {
-        return isLightMode(c) ? Color.parseColor("#E0E2E6") : Color.parseColor("#2A2A2A");
+        return DisplayStyleHelper.getDividerColor(c);
+    }
+
+    public static float getCardRadiusDp(Context c) {
+        return DisplayStyleHelper.getCurrentStyle(c).radiusDp;
+    }
+
+    public static boolean useAccentTileIcons(Context c) {
+        return DisplayStyleHelper.getCurrentStyle(c).accentTileIcons;
+    }
+
+    public static void applyCardSurface(View v, Context c) {
+        DisplayStyleHelper.applyCardStyle(v, c);
+    }
+
+    public static GradientDrawable createStyledDrawerDrawable(Context c, int accent) {
+        return DisplayStyleHelper.createDrawerDrawable(c, accent);
     }
 
     public static int getPrimaryTextColor(Context c) {
@@ -128,7 +144,8 @@ public class ThemeHelper {
         GradientDrawable gd = new GradientDrawable();
         gd.setColor(getCardColor(c));
         float d = c.getResources().getDisplayMetrics().density;
-        gd.setCornerRadius(18f * d);
+        float dialogRadius = Math.max(8f, Math.min(24f, getCardRadiusDp(c) + 4f));
+        gd.setCornerRadius(dialogRadius * d);
         gd.setStroke((int) Math.max(1, 1f * d), getDividerColor(c));
         return gd;
     }

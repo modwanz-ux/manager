@@ -81,7 +81,7 @@ public class LogsActivity extends Activity {
         if (tvTitle != null) tvTitle.setTextColor(primaryTxt);
 
         if (cardHeader != null) {
-            cardHeader.setBackground(ThemeHelper.createRoundedDrawable(accent, 14f, this));
+            cardHeader.setBackground(ThemeHelper.createRoundedDrawable(accent, ThemeHelper.getCardRadiusDp(this), this));
             TextView tvName = findViewById(R.id.tvAppName);
             TextView tvVer = findViewById(R.id.tvVersion);
             if (tvName != null) tvName.setTextColor(contrastOnAccent);
@@ -89,7 +89,7 @@ public class LogsActivity extends Activity {
         }
 
         if (cardGithub != null) {
-            cardGithub.setBackground(ThemeHelper.createRoundedDrawable(card, 14f, this));
+            ThemeHelper.applyCardSurface(cardGithub, this);
         }
         if (githubIcon != null) githubIcon.setColorFilter(primaryTxt);
         if (tvGPL != null) tvGPL.setTextColor(primaryTxt);
@@ -100,7 +100,7 @@ public class LogsActivity extends Activity {
         if (v instanceof LinearLayout) {
             LinearLayout ll = (LinearLayout) v;
             if (ll.getBackground() != null && ll.getId() != R.id.rootLogs) {
-                ll.setBackground(ThemeHelper.createRoundedDrawable(card, 14f, this));
+                ThemeHelper.applyCardSurface(ll, this);
             }
             for (int i = 0; i < ll.getChildCount(); i++) {
                 themeLogsTree(ll.getChildAt(i), card, primaryTxt, secondaryTxt, divider, accent);

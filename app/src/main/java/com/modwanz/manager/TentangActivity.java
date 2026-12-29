@@ -71,7 +71,7 @@ public class TentangActivity extends Activity {
         if (t2 != null) t2.setText(LangHelper.t(this, "TIM MODWANZ", "MODWANZ TEAM"));
         if (t3 != null) t3.setText(LangHelper.t(this, "PENGEMBANG MANAGER", "MANAGER DEVELOPERS"));
         if (t4 != null) t4.setText(LangHelper.t(this, "KONTRIBUTOR LAIN", "OTHER CONTRIBUTORS"));
-        if (tvVer != null) tvVer.setText(LangHelper.t(this, "Versi 2.3 - ridwanz", "Version 2.3 - ridwanz"));
+        if (tvVer != null) tvVer.setText(LangHelper.t(this, "Versi 2.4 - ridwanz", "Version 2.4 - ridwanz"));
     }
 
     private void applyTheme() {
@@ -90,7 +90,7 @@ public class TentangActivity extends Activity {
         if (t1 != null) t1.setTextColor(primaryTxt);
 
         if (cardHeader != null) {
-            cardHeader.setBackground(ThemeHelper.createRoundedDrawable(accent, 14f, this));
+            cardHeader.setBackground(ThemeHelper.createRoundedDrawable(accent, ThemeHelper.getCardRadiusDp(this), this));
             int headerTxt = ThemeHelper.getContrastTextColor(accent);
             TextView tvName = findViewById(R.id.tvAppName);
             TextView tvVer = findViewById(R.id.tvVersion);
@@ -101,7 +101,7 @@ public class TentangActivity extends Activity {
         int[] cardIds = new int[]{R.id.cardTentang1, R.id.cardTentang2, R.id.cardTentang3, R.id.cardGithub};
         for (int id : cardIds) {
             View c = findViewById(id);
-            if (c != null) c.setBackground(ThemeHelper.createRoundedDrawable(card, 14f, this));
+            if (c != null) ThemeHelper.applyCardSurface(c, this);
         }
 
         int[] titleIds = new int[]{R.id.tvTeamTitle, R.id.tvDevTitle, R.id.tvContribTitle};

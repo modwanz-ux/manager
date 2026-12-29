@@ -11,11 +11,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
 import android.graphics.Color;
+import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.text.Editable;
+import android.text.TextUtils;
 import android.text.TextWatcher;
 import android.view.Gravity;
 import android.view.View;
@@ -260,6 +263,14 @@ public class SettingsActivity extends Activity {
             });
         }
 
+        View rowDisplayStyle = findViewById(R.id.rowDisplayStyle);
+        if (rowDisplayStyle != null) {
+            rowDisplayStyle.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) { showDisplayStyleDialog(); }
+            });
+        }
+
         applySettingsTheme();
     }
 
@@ -277,7 +288,6 @@ public class SettingsActivity extends Activity {
         setTextById(R.id.tvValoraPushDesc, LangHelper.t(this, "Terima notifikasi push saat pembaruan Valora dirilis", "Receive push notifications when a Valora update is released"));
         setTextById(R.id.tvFirebaseTitle, LangHelper.t(this, "Analisis Firebase", "Firebase Analytics"));
         setTextById(R.id.tvFirebaseDesc, LangHelper.t(this, "Mengumpulkan informasi tentang performa aplikasi dan catatan crash", "Collect app performance information and crash reports"));
-        setTextById(R.id.tvVariantTitle, LangHelper.t(this, "Varian", "Variant"));
         setTextById(R.id.tvClearDownloadsTitle, LangHelper.t(this, "Hapus file yang diunduh", "Clear downloaded files"));
 
         setTextById(R.id.tvHeaderPenampilan, LangHelper.t(this, "PENAMPILAN", "APPEARANCE"));
@@ -287,6 +297,8 @@ public class SettingsActivity extends Activity {
         setTextById(R.id.tvAccentValue, ThemeHelper.getAccentHex(this));
         setTextById(R.id.tvLanguageTitle, LangHelper.t(this, "Bahasa", "Language"));
         setTextById(R.id.tvLanguageValue, LangHelper.getLanguageDisplayLabel(this));
+        setTextById(R.id.tvDisplayStyleTitle, LangHelper.t(this, "Gaya Tampilan", "Display Style"));
+        setTextById(R.id.tvDisplayStyleValue, DisplayStyleHelper.getCurrentStyleName(this));
     }
 
     private void applySettingsTheme() {
@@ -310,8 +322,9 @@ public class SettingsActivity extends Activity {
 
         int[] primaryIds = new int[]{
             R.id.tvSettingsTitle, R.id.tvChromeTabsTitle, R.id.tvValoraPushTitle,
-            R.id.tvFirebaseTitle, R.id.tvVariantTitle, R.id.tvClearDownloadsTitle,
-            R.id.tvThemeTitle, R.id.tvAccentTitle, R.id.tvLanguageTitle
+            R.id.tvFirebaseTitle, R.id.tvClearDownloadsTitle,
+            R.id.tvThemeTitle, R.id.tvAccentTitle, R.id.tvLanguageTitle,
+            R.id.tvDisplayStyleTitle
         };
         for (int id : primaryIds) {
             TextView tv = findViewById(id);
@@ -320,7 +333,8 @@ public class SettingsActivity extends Activity {
 
         int[] secondaryIds = new int[]{
             R.id.tvChromeTabsDesc, R.id.tvValoraPushDesc, R.id.tvFirebaseDesc,
-            R.id.tvVariantValue, R.id.tvThemeValue, R.id.tvAccentValue, R.id.tvLanguageValue
+            R.id.tvThemeValue, R.id.tvAccentValue, R.id.tvLanguageValue,
+            R.id.tvDisplayStyleValue
         };
         for (int id : secondaryIds) {
             TextView tv = findViewById(id);
@@ -330,6 +344,7 @@ public class SettingsActivity extends Activity {
         setTextById(R.id.tvThemeValue, ThemeHelper.getThemeModeLabel(this));
         setTextById(R.id.tvAccentValue, ThemeHelper.getAccentHex(this));
         setTextById(R.id.tvLanguageValue, LangHelper.getLanguageDisplayLabel(this));
+        setTextById(R.id.tvDisplayStyleValue, DisplayStyleHelper.getCurrentStyleName(this));
 
         ThemeHelper.tintSwitch(swChromeTabs, accent);
         ThemeHelper.tintSwitch(swVancedPush, accent);
@@ -428,6 +443,331 @@ public class SettingsActivity extends Activity {
                         Toast.LENGTH_SHORT).show();
             }
         });
+    }
+
+    private void showDisplayStyleDialog() {
+        final float d = getResources().getDisplayMetrics().density;
+        final boolean light = ThemeHelper.isLightMode(this);
+        final int accent = ThemeHelper.getAccentColor(this);
+        final int sheetBg = ThemeHelper.getCardColor(this);
+        final int primaryTxt = ThemeHelper.getPrimaryTextColor(this);
+        final int secondaryTxt = ThemeHelper.getSecondaryTextColor(this);
+        final int divider = ThemeHelper.getDividerColor(this);
+
+        final int[] selectedId = new int[]{DisplayStyleHelper.getStyleId(this)};
+        final int count = DisplayStyleHelper.getCount();
+        final LinearLayout[] tileViews = new LinearLayout[count];
+        final TextView[] checkViews = new TextView[count];
+        final TextView[] tagViews = new TextView[count];
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setBackground(ThemeHelper.createTopRoundedDrawable(sheetBg, 22f, this));
+        root.setPadding((int)(16 * d), (int)(10 * d), (int)(16 * d), (int)(16 * d));
+
+        // Drag handle pill
+        View handle = new View(this);
+        handle.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(secondaryTxt, 95), 4f, this));
+        LinearLayout.LayoutParams handleLp = new LinearLayout.LayoutParams((int)(38 * d), (int)(4 * d));
+        handleLp.gravity = Gravity.CENTER_HORIZONTAL;
+        handleLp.bottomMargin = (int)(12 * d);
+        handle.setLayoutParams(handleLp);
+        root.addView(handle);
+
+        // Title & subtitle
+        TextView tvTitle = new TextView(this);
+        tvTitle.setText(LangHelper.t(this, "Gaya Tampilan", "Display Style"));
+        tvTitle.setTextColor(primaryTxt);
+        tvTitle.setTextSize(19f);
+        tvTitle.setTypeface(null, Typeface.BOLD);
+        tvTitle.setGravity(Gravity.CENTER);
+        root.addView(tvTitle);
+
+        TextView tvSub = new TextView(this);
+        tvSub.setText(LangHelper.t(this,
+                "Pilih dari 25 gaya antarmuka profesional",
+                "Choose from 25 professional interface styles"));
+        tvSub.setTextColor(secondaryTxt);
+        tvSub.setTextSize(12f);
+        tvSub.setGravity(Gravity.CENTER);
+        tvSub.setPadding(0, (int)(2 * d), 0, (int)(12 * d));
+        root.addView(tvSub);
+
+        // Scrollable 2-column visual style grid
+        ScrollView sv = new ScrollView(this);
+        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        sv.setVerticalScrollBarEnabled(false);
+        int maxGridHeight = Math.min((int)(460 * d),
+                (int)(getResources().getDisplayMetrics().heightPixels * 0.60f));
+        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, maxGridHeight);
+        sv.setLayoutParams(svLp);
+
+        LinearLayout grid = new LinearLayout(this);
+        grid.setOrientation(LinearLayout.VERTICAL);
+        grid.setPadding(0, (int)(2 * d), 0, (int)(4 * d));
+
+        final Runnable refreshSelection = new Runnable() {
+            @Override
+            public void run() {
+                for (int i = 0; i < count; i++) {
+                    boolean active = (i == selectedId[0]);
+                    GradientDrawable bg = new GradientDrawable();
+                    bg.setCornerRadius(14f * d);
+                    if (active) {
+                        bg.setColor(DisplayStyleHelper.blendColor(sheetBg, accent, light ? 0.10f : 0.14f));
+                        bg.setStroke(Math.max(2, Math.round(2f * d)), accent);
+                    } else {
+                        bg.setColor(light ? Color.parseColor("#F8F9FB") : Color.parseColor("#161618"));
+                        bg.setStroke(Math.max(1, Math.round(1f * d)), divider);
+                    }
+                    if (tileViews[i] != null) tileViews[i].setBackground(bg);
+                    if (checkViews[i] != null) checkViews[i].setVisibility(active ? View.VISIBLE : View.GONE);
+                    if (tagViews[i] != null) tagViews[i].setTextColor(active ? accent : secondaryTxt);
+                }
+            }
+        };
+
+        for (int rowIdx = 0; rowIdx < count; rowIdx += 2) {
+            LinearLayout row = new LinearLayout(this);
+            row.setOrientation(LinearLayout.HORIZONTAL);
+            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
+                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+            rowLp.bottomMargin = (int)(10 * d);
+            row.setLayoutParams(rowLp);
+
+            for (int col = 0; col < 2; col++) {
+                final int idx = rowIdx + col;
+                if (idx >= count) {
+                    View spacer = new View(this);
+                    LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(0, 1, 1f);
+                    spLp.leftMargin = (int)(5 * d);
+                    spacer.setLayoutParams(spLp);
+                    row.addView(spacer);
+                    continue;
+                }
+
+                DisplayStyleHelper.StyleSpec spec = DisplayStyleHelper.getStyle(idx);
+
+                LinearLayout tile = new LinearLayout(this);
+                tile.setOrientation(LinearLayout.VERTICAL);
+                tile.setPadding((int)(9 * d), (int)(9 * d), (int)(9 * d), (int)(9 * d));
+                LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
+                if (col == 0) {
+                    tileLp.rightMargin = (int)(5 * d);
+                } else {
+                    tileLp.leftMargin = (int)(5 * d);
+                }
+                tile.setLayoutParams(tileLp);
+                tileViews[idx] = tile;
+
+                // Mini live screen preview
+                LinearLayout previewCanvas = new LinearLayout(this);
+                previewCanvas.setOrientation(LinearLayout.VERTICAL);
+                previewCanvas.setPadding((int)(7 * d), (int)(7 * d), (int)(7 * d), (int)(7 * d));
+                int prevBgColor = DisplayStyleHelper.getBgColorForStyle(spec, light, accent);
+                GradientDrawable prevBg = new GradientDrawable();
+                prevBg.setColor(prevBgColor);
+                prevBg.setCornerRadius(10f * d);
+                prevBg.setStroke(Math.max(1, Math.round(0.8f * d)),
+                        DisplayStyleHelper.getDividerColorForStyle(spec, light, accent));
+                previewCanvas.setBackground(prevBg);
+                LinearLayout.LayoutParams prevLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                prevLp.bottomMargin = (int)(7 * d);
+                previewCanvas.setLayoutParams(prevLp);
+
+                // Mini section label bar
+                View miniHeader = new View(this);
+                miniHeader.setBackground(ThemeHelper.createRoundedDrawable(accent, 2f, this));
+                LinearLayout.LayoutParams mhLp = new LinearLayout.LayoutParams((int)(34 * d), (int)(3.5f * d));
+                mhLp.bottomMargin = (int)(5 * d);
+                miniHeader.setLayoutParams(mhLp);
+                previewCanvas.addView(miniHeader);
+
+                // Mini app card rendered with the actual style drawable
+                LinearLayout miniCard = new LinearLayout(this);
+                miniCard.setOrientation(LinearLayout.HORIZONTAL);
+                miniCard.setGravity(Gravity.CENTER_VERTICAL);
+                miniCard.setPadding((int)(6 * d), (int)(5 * d), (int)(6 * d), (int)(5 * d));
+                miniCard.setBackground(DisplayStyleHelper.createCardDrawableForStyle(this, spec, light, accent));
+                LinearLayout.LayoutParams mcLp = new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, (int)(26 * d));
+                mcLp.bottomMargin = (int)(5 * d);
+                miniCard.setLayoutParams(mcLp);
+
+                View miniIcon = new View(this);
+                miniIcon.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(accent, 195), 4f, this));
+                LinearLayout.LayoutParams miLp = new LinearLayout.LayoutParams((int)(13 * d), (int)(13 * d));
+                miLp.rightMargin = (int)(6 * d);
+                miniIcon.setLayoutParams(miLp);
+                miniCard.addView(miniIcon);
+
+                LinearLayout miniLines = new LinearLayout(this);
+                miniLines.setOrientation(LinearLayout.VERTICAL);
+                miniLines.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+                View line1 = new View(this);
+                line1.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(primaryTxt, 185), 2f, this));
+                LinearLayout.LayoutParams l1Lp = new LinearLayout.LayoutParams((int)(46 * d), (int)(3.5f * d));
+                l1Lp.bottomMargin = (int)(3 * d);
+                line1.setLayoutParams(l1Lp);
+                miniLines.addView(line1);
+
+                View line2 = new View(this);
+                line2.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(secondaryTxt, 130), 2f, this));
+                line2.setLayoutParams(new LinearLayout.LayoutParams((int)(30 * d), (int)(2.5f * d)));
+                miniLines.addView(line2);
+
+                miniCard.addView(miniLines);
+                previewCanvas.addView(miniCard);
+
+                // Mini bottom social/support tiles row
+                LinearLayout miniTilesRow = new LinearLayout(this);
+                miniTilesRow.setOrientation(LinearLayout.HORIZONTAL);
+                miniTilesRow.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, (int)(14 * d)));
+                for (int t = 0; t < 3; t++) {
+                    LinearLayout mt = new LinearLayout(this);
+                    mt.setGravity(Gravity.CENTER);
+                    mt.setBackground(DisplayStyleHelper.createCardDrawableForStyle(this, spec, light, accent));
+                    LinearLayout.LayoutParams mtLp = new LinearLayout.LayoutParams(
+                            0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                    if (t > 0) mtLp.leftMargin = (int)(4 * d);
+                    mt.setLayoutParams(mtLp);
+
+                    View dot = new View(this);
+                    int dotColor = spec.accentTileIcons ? accent : ThemeHelper.withAlpha(primaryTxt, 190);
+                    dot.setBackground(ThemeHelper.createRoundedDrawable(dotColor, 3f, this));
+                    dot.setLayoutParams(new LinearLayout.LayoutParams((int)(5 * d), (int)(5 * d)));
+                    mt.addView(dot);
+                    miniTilesRow.addView(mt);
+                }
+                previewCanvas.addView(miniTilesRow);
+                tile.addView(previewCanvas);
+
+                // Name + check row
+                LinearLayout labelRow = new LinearLayout(this);
+                labelRow.setOrientation(LinearLayout.HORIZONTAL);
+                labelRow.setGravity(Gravity.CENTER_VERTICAL);
+                labelRow.setLayoutParams(new LinearLayout.LayoutParams(
+                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+
+                TextView tvName = new TextView(this);
+                tvName.setText((idx + 1) + ". " + DisplayStyleHelper.getStyleName(this, idx));
+                tvName.setTextColor(primaryTxt);
+                tvName.setTextSize(12.2f);
+                tvName.setTypeface(null, Typeface.BOLD);
+                tvName.setSingleLine(true);
+                tvName.setEllipsize(TextUtils.TruncateAt.END);
+                tvName.setLayoutParams(new LinearLayout.LayoutParams(
+                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                labelRow.addView(tvName);
+
+                TextView tvCheck = new TextView(this);
+                tvCheck.setText("✓");
+                tvCheck.setTextColor(accent);
+                tvCheck.setTextSize(13f);
+                tvCheck.setTypeface(null, Typeface.BOLD);
+                tvCheck.setPadding((int)(4 * d), 0, 0, 0);
+                checkViews[idx] = tvCheck;
+                labelRow.addView(tvCheck);
+                tile.addView(labelRow);
+
+                // Tag subtitle
+                TextView tvTag = new TextView(this);
+                tvTag.setText(DisplayStyleHelper.getStyleTag(this, idx));
+                tvTag.setTextColor(secondaryTxt);
+                tvTag.setTextSize(10.5f);
+                tvTag.setPadding(0, (int)(1 * d), 0, 0);
+                tagViews[idx] = tvTag;
+                tile.addView(tvTag);
+
+                tile.setOnClickListener(new View.OnClickListener() {
+                    @Override
+                    public void onClick(View v) {
+                        selectedId[0] = idx;
+                        refreshSelection.run();
+                    }
+                });
+
+                row.addView(tile);
+            }
+            grid.addView(row);
+        }
+
+        sv.addView(grid);
+        root.addView(sv);
+
+        refreshSelection.run();
+
+        // Bottom actions row: Reset + Save
+        LinearLayout actions = new LinearLayout(this);
+        actions.setOrientation(LinearLayout.HORIZONTAL);
+        actions.setGravity(Gravity.CENTER_VERTICAL);
+        LinearLayout.LayoutParams actLp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        actLp.topMargin = (int)(12 * d);
+        actions.setLayoutParams(actLp);
+
+        Button btnReset = new Button(this);
+        btnReset.setText(LangHelper.t(this, "ATUR ULANG", "RESET"));
+        btnReset.setTextColor(accent);
+        btnReset.setTextSize(13f);
+        GradientDrawable resetBg = new GradientDrawable();
+        resetBg.setColor(Color.TRANSPARENT);
+        resetBg.setCornerRadius(10f * d);
+        resetBg.setStroke(Math.max(1, Math.round(1.2f * d)), ThemeHelper.withAlpha(accent, 140));
+        btnReset.setBackground(resetBg);
+        LinearLayout.LayoutParams resetLp = new LinearLayout.LayoutParams(0, (int)(44 * d), 1f);
+        resetLp.rightMargin = (int)(8 * d);
+        btnReset.setLayoutParams(resetLp);
+        actions.addView(btnReset);
+
+        Button btnSave = new Button(this);
+        btnSave.setText(LangHelper.t(this, "TERAPKAN", "APPLY"));
+        btnSave.setTextColor(ThemeHelper.getContrastTextColor(accent));
+        btnSave.setTextSize(13f);
+        btnSave.setTypeface(null, Typeface.BOLD);
+        btnSave.setBackground(ThemeHelper.createRoundedDrawable(accent, 10f, this));
+        LinearLayout.LayoutParams saveLp = new LinearLayout.LayoutParams(0, (int)(44 * d), 1.35f);
+        btnSave.setLayoutParams(saveLp);
+        actions.addView(btnSave);
+
+        root.addView(actions);
+
+        final AlertDialog dialog = new AlertDialog.Builder(this).setView(root).create();
+
+        btnReset.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                selectedId[0] = 0;
+                refreshSelection.run();
+            }
+        });
+
+        btnSave.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                DisplayStyleHelper.setStyleId(SettingsActivity.this, selectedId[0]);
+                applySettingsTheme();
+                applySettingsLanguage();
+                dialog.dismiss();
+                Toast.makeText(SettingsActivity.this,
+                        LangHelper.t(SettingsActivity.this, "Gaya Tampilan: ", "Display Style: ")
+                                + DisplayStyleHelper.getCurrentStyleName(SettingsActivity.this),
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+
+        dialog.show();
+        Window w = dialog.getWindow();
+        if (w != null) {
+            w.setBackgroundDrawableResource(android.R.color.transparent);
+            w.setGravity(Gravity.BOTTOM);
+            w.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.WRAP_CONTENT);
+        }
     }
 
     private interface OnRadioPicked { void onPicked(int index); }
