@@ -28,7 +28,10 @@ import android.view.Gravity;
 import android.view.View;
 import android.view.Window;
 import android.view.WindowManager;
+import android.view.ViewGroup;
+import android.widget.BaseAdapter;
 import android.widget.Button;
+import android.widget.GridView;
 import android.widget.CompoundButton;
 import android.widget.EditText;
 import android.widget.ImageView;
@@ -387,9 +390,6 @@ public class SettingsActivity extends Activity {
 
         final int[] selectedId = new int[]{DisplayStyleHelper.getStyleId(this)};
         final int count = DisplayStyleHelper.getCount();
-        final LinearLayout[] tileViews = new LinearLayout[count];
-        final TextView[] checkViews = new TextView[count];
-        final TextView[] tagViews = new TextView[count];
 
         LinearLayout root = new LinearLayout(this);
         root.setOrientation(LinearLayout.VERTICAL);
@@ -416,224 +416,219 @@ public class SettingsActivity extends Activity {
 
         TextView tvSub = new TextView(this);
         tvSub.setText(LangHelper.t(this,
-                "Pilih dari 25 gaya antarmuka profesional",
-                "Choose from 25 professional interface styles"));
+                "Pilih dari " + count + " gaya antarmuka profesional",
+                "Choose from " + count + " professional interface styles"));
         tvSub.setTextColor(secondaryTxt);
         tvSub.setTextSize(12f);
         tvSub.setGravity(Gravity.CENTER);
         tvSub.setPadding(0, (int)(2 * d), 0, (int)(12 * d));
         root.addView(tvSub);
 
-        // Scrollable 2-column visual style grid
-        ScrollView sv = new ScrollView(this);
-        sv.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        sv.setVerticalScrollBarEnabled(false);
-        int maxGridHeight = Math.min((int)(460 * d),
+        // Smooth 2-column recycled GridView for 100 live preview cards
+        final GridView gridView = new GridView(this);
+        gridView.setNumColumns(2);
+        gridView.setHorizontalSpacing((int)(10 * d));
+        gridView.setVerticalSpacing((int)(10 * d));
+        gridView.setStretchMode(GridView.STRETCH_COLUMN_WIDTH);
+        gridView.setOverScrollMode(View.OVER_SCROLL_NEVER);
+        gridView.setVerticalScrollBarEnabled(false);
+        gridView.setSelector(android.R.color.transparent);
+        gridView.setClipToPadding(false);
+        gridView.setPadding(0, (int)(2 * d), 0, (int)(6 * d));
+        int maxGridHeight = Math.min((int)(470 * d),
                 (int)(getResources().getDisplayMetrics().heightPixels * 0.60f));
-        LinearLayout.LayoutParams svLp = new LinearLayout.LayoutParams(
-                LinearLayout.LayoutParams.MATCH_PARENT, maxGridHeight);
-        sv.setLayoutParams(svLp);
+        gridView.setLayoutParams(new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT, maxGridHeight));
 
-        LinearLayout grid = new LinearLayout(this);
-        grid.setOrientation(LinearLayout.VERTICAL);
-        grid.setPadding(0, (int)(2 * d), 0, (int)(4 * d));
+        final BaseAdapter styleAdapter = new BaseAdapter() {
+            @Override public int getCount() { return count; }
+            @Override public Object getItem(int position) { return DisplayStyleHelper.getStyle(position); }
+            @Override public long getItemId(int position) { return position; }
 
-        final Runnable refreshSelection = new Runnable() {
             @Override
-            public void run() {
-                for (int i = 0; i < count; i++) {
-                    boolean active = (i == selectedId[0]);
-                    GradientDrawable bg = new GradientDrawable();
-                    bg.setCornerRadius(14f * d);
-                    if (active) {
-                        bg.setColor(DisplayStyleHelper.blendColor(sheetBg, accent, light ? 0.10f : 0.14f));
-                        bg.setStroke(Math.max(2, Math.round(2f * d)), accent);
-                    } else {
-                        bg.setColor(light ? Color.parseColor("#F8F9FB") : Color.parseColor("#161618"));
-                        bg.setStroke(Math.max(1, Math.round(1f * d)), divider);
+            public View getView(final int idx, View convertView, ViewGroup parent) {
+                LinearLayout tile;
+                LinearLayout previewCanvas;
+                LinearLayout miniCard;
+                LinearLayout[] miniTiles;
+                View[] miniDots;
+                TextView tvName;
+                TextView tvCheck;
+                TextView tvTag;
+
+                if (convertView == null) {
+                    tile = new LinearLayout(SettingsActivity.this);
+                    tile.setOrientation(LinearLayout.VERTICAL);
+                    tile.setPadding((int)(9 * d), (int)(9 * d), (int)(9 * d), (int)(9 * d));
+
+                    previewCanvas = new LinearLayout(SettingsActivity.this);
+                    previewCanvas.setOrientation(LinearLayout.VERTICAL);
+                    previewCanvas.setPadding((int)(7 * d), (int)(7 * d), (int)(7 * d), (int)(7 * d));
+                    LinearLayout.LayoutParams prevLp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+                    prevLp.bottomMargin = (int)(7 * d);
+                    previewCanvas.setLayoutParams(prevLp);
+
+                    View miniHeader = new View(SettingsActivity.this);
+                    miniHeader.setBackground(ThemeHelper.createRoundedDrawable(accent, 2f, SettingsActivity.this));
+                    LinearLayout.LayoutParams mhLp = new LinearLayout.LayoutParams((int)(34 * d), (int)(3.5f * d));
+                    mhLp.bottomMargin = (int)(5 * d);
+                    miniHeader.setLayoutParams(mhLp);
+                    previewCanvas.addView(miniHeader);
+
+                    miniCard = new LinearLayout(SettingsActivity.this);
+                    miniCard.setOrientation(LinearLayout.HORIZONTAL);
+                    miniCard.setGravity(Gravity.CENTER_VERTICAL);
+                    miniCard.setPadding((int)(6 * d), (int)(5 * d), (int)(6 * d), (int)(5 * d));
+                    LinearLayout.LayoutParams mcLp = new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, (int)(26 * d));
+                    mcLp.bottomMargin = (int)(5 * d);
+                    miniCard.setLayoutParams(mcLp);
+
+                    View miniIcon = new View(SettingsActivity.this);
+                    miniIcon.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(accent, 195), 4f, SettingsActivity.this));
+                    LinearLayout.LayoutParams miLp = new LinearLayout.LayoutParams((int)(13 * d), (int)(13 * d));
+                    miLp.rightMargin = (int)(6 * d);
+                    miniIcon.setLayoutParams(miLp);
+                    miniCard.addView(miniIcon);
+
+                    LinearLayout miniLines = new LinearLayout(SettingsActivity.this);
+                    miniLines.setOrientation(LinearLayout.VERTICAL);
+                    miniLines.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+
+                    View line1 = new View(SettingsActivity.this);
+                    line1.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(primaryTxt, 185), 2f, SettingsActivity.this));
+                    LinearLayout.LayoutParams l1Lp = new LinearLayout.LayoutParams((int)(46 * d), (int)(3.5f * d));
+                    l1Lp.bottomMargin = (int)(3 * d);
+                    line1.setLayoutParams(l1Lp);
+                    miniLines.addView(line1);
+
+                    View line2 = new View(SettingsActivity.this);
+                    line2.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(secondaryTxt, 130), 2f, SettingsActivity.this));
+                    line2.setLayoutParams(new LinearLayout.LayoutParams((int)(30 * d), (int)(2.5f * d)));
+                    miniLines.addView(line2);
+
+                    miniCard.addView(miniLines);
+                    previewCanvas.addView(miniCard);
+
+                    LinearLayout miniTilesRow = new LinearLayout(SettingsActivity.this);
+                    miniTilesRow.setOrientation(LinearLayout.HORIZONTAL);
+                    miniTilesRow.setLayoutParams(new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, (int)(14 * d)));
+                    miniTiles = new LinearLayout[3];
+                    miniDots = new View[3];
+                    for (int t = 0; t < 3; t++) {
+                        LinearLayout mt = new LinearLayout(SettingsActivity.this);
+                        mt.setGravity(Gravity.CENTER);
+                        LinearLayout.LayoutParams mtLp = new LinearLayout.LayoutParams(
+                                0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
+                        if (t > 0) mtLp.leftMargin = (int)(4 * d);
+                        mt.setLayoutParams(mtLp);
+
+                        View dot = new View(SettingsActivity.this);
+                        dot.setLayoutParams(new LinearLayout.LayoutParams((int)(5 * d), (int)(5 * d)));
+                        mt.addView(dot);
+                        miniTiles[t] = mt;
+                        miniDots[t] = dot;
+                        miniTilesRow.addView(mt);
                     }
-                    if (tileViews[i] != null) tileViews[i].setBackground(bg);
-                    if (checkViews[i] != null) checkViews[i].setVisibility(active ? View.VISIBLE : View.GONE);
-                    if (tagViews[i] != null) tagViews[i].setTextColor(active ? accent : secondaryTxt);
-                }
-            }
-        };
+                    previewCanvas.addView(miniTilesRow);
+                    tile.addView(previewCanvas);
 
-        for (int rowIdx = 0; rowIdx < count; rowIdx += 2) {
-            LinearLayout row = new LinearLayout(this);
-            row.setOrientation(LinearLayout.HORIZONTAL);
-            LinearLayout.LayoutParams rowLp = new LinearLayout.LayoutParams(
-                    LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-            rowLp.bottomMargin = (int)(10 * d);
-            row.setLayoutParams(rowLp);
+                    LinearLayout labelRow = new LinearLayout(SettingsActivity.this);
+                    labelRow.setOrientation(LinearLayout.HORIZONTAL);
+                    labelRow.setGravity(Gravity.CENTER_VERTICAL);
+                    labelRow.setLayoutParams(new LinearLayout.LayoutParams(
+                            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
 
-            for (int col = 0; col < 2; col++) {
-                final int idx = rowIdx + col;
-                if (idx >= count) {
-                    View spacer = new View(this);
-                    LinearLayout.LayoutParams spLp = new LinearLayout.LayoutParams(0, 1, 1f);
-                    spLp.leftMargin = (int)(5 * d);
-                    spacer.setLayoutParams(spLp);
-                    row.addView(spacer);
-                    continue;
+                    tvName = new TextView(SettingsActivity.this);
+                    tvName.setTextColor(primaryTxt);
+                    tvName.setTextSize(12.2f);
+                    tvName.setTypeface(null, Typeface.BOLD);
+                    tvName.setSingleLine(true);
+                    tvName.setEllipsize(TextUtils.TruncateAt.END);
+                    tvName.setLayoutParams(new LinearLayout.LayoutParams(
+                            0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+                    labelRow.addView(tvName);
+
+                    tvCheck = new TextView(SettingsActivity.this);
+                    tvCheck.setText("✓");
+                    tvCheck.setTextColor(accent);
+                    tvCheck.setTextSize(13f);
+                    tvCheck.setTypeface(null, Typeface.BOLD);
+                    tvCheck.setPadding((int)(4 * d), 0, 0, 0);
+                    labelRow.addView(tvCheck);
+                    tile.addView(labelRow);
+
+                    tvTag = new TextView(SettingsActivity.this);
+                    tvTag.setTextSize(10.5f);
+                    tvTag.setPadding(0, (int)(1 * d), 0, 0);
+                    tile.addView(tvTag);
+
+                    Object[] holder = new Object[]{previewCanvas, miniCard, miniTiles, miniDots, tvName, tvCheck, tvTag};
+                    tile.setTag(holder);
+                } else {
+                    tile = (LinearLayout) convertView;
+                    Object[] holder = (Object[]) tile.getTag();
+                    previewCanvas = (LinearLayout) holder[0];
+                    miniCard = (LinearLayout) holder[1];
+                    miniTiles = (LinearLayout[]) holder[2];
+                    miniDots = (View[]) holder[3];
+                    tvName = (TextView) holder[4];
+                    tvCheck = (TextView) holder[5];
+                    tvTag = (TextView) holder[6];
                 }
 
                 DisplayStyleHelper.StyleSpec spec = DisplayStyleHelper.getStyle(idx);
+                boolean active = (idx == selectedId[0]);
 
-                LinearLayout tile = new LinearLayout(this);
-                tile.setOrientation(LinearLayout.VERTICAL);
-                tile.setPadding((int)(9 * d), (int)(9 * d), (int)(9 * d), (int)(9 * d));
-                LinearLayout.LayoutParams tileLp = new LinearLayout.LayoutParams(
-                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f);
-                if (col == 0) {
-                    tileLp.rightMargin = (int)(5 * d);
+                GradientDrawable tileBg = new GradientDrawable();
+                tileBg.setCornerRadius(14f * d);
+                if (active) {
+                    tileBg.setColor(DisplayStyleHelper.blendColor(sheetBg, accent, light ? 0.10f : 0.14f));
+                    tileBg.setStroke(Math.max(2, Math.round(2f * d)), accent);
                 } else {
-                    tileLp.leftMargin = (int)(5 * d);
+                    tileBg.setColor(light ? Color.parseColor("#F8F9FB") : Color.parseColor("#161618"));
+                    tileBg.setStroke(Math.max(1, Math.round(1f * d)), divider);
                 }
-                tile.setLayoutParams(tileLp);
-                tileViews[idx] = tile;
+                tile.setBackground(tileBg);
 
-                // Mini live screen preview
-                LinearLayout previewCanvas = new LinearLayout(this);
-                previewCanvas.setOrientation(LinearLayout.VERTICAL);
-                previewCanvas.setPadding((int)(7 * d), (int)(7 * d), (int)(7 * d), (int)(7 * d));
-                int prevBgColor = DisplayStyleHelper.getBgColorForStyle(spec, light, accent);
                 GradientDrawable prevBg = new GradientDrawable();
-                prevBg.setColor(prevBgColor);
+                prevBg.setColor(DisplayStyleHelper.getBgColorForStyle(spec, light, accent));
                 prevBg.setCornerRadius(10f * d);
                 prevBg.setStroke(Math.max(1, Math.round(0.8f * d)),
                         DisplayStyleHelper.getDividerColorForStyle(spec, light, accent));
                 previewCanvas.setBackground(prevBg);
-                LinearLayout.LayoutParams prevLp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
-                prevLp.bottomMargin = (int)(7 * d);
-                previewCanvas.setLayoutParams(prevLp);
 
-                // Mini section label bar
-                View miniHeader = new View(this);
-                miniHeader.setBackground(ThemeHelper.createRoundedDrawable(accent, 2f, this));
-                LinearLayout.LayoutParams mhLp = new LinearLayout.LayoutParams((int)(34 * d), (int)(3.5f * d));
-                mhLp.bottomMargin = (int)(5 * d);
-                miniHeader.setLayoutParams(mhLp);
-                previewCanvas.addView(miniHeader);
-
-                // Mini app card rendered with the actual style drawable
-                LinearLayout miniCard = new LinearLayout(this);
-                miniCard.setOrientation(LinearLayout.HORIZONTAL);
-                miniCard.setGravity(Gravity.CENTER_VERTICAL);
-                miniCard.setPadding((int)(6 * d), (int)(5 * d), (int)(6 * d), (int)(5 * d));
-                miniCard.setBackground(DisplayStyleHelper.createCardDrawableForStyle(this, spec, light, accent));
-                LinearLayout.LayoutParams mcLp = new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, (int)(26 * d));
-                mcLp.bottomMargin = (int)(5 * d);
-                miniCard.setLayoutParams(mcLp);
-
-                View miniIcon = new View(this);
-                miniIcon.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(accent, 195), 4f, this));
-                LinearLayout.LayoutParams miLp = new LinearLayout.LayoutParams((int)(13 * d), (int)(13 * d));
-                miLp.rightMargin = (int)(6 * d);
-                miniIcon.setLayoutParams(miLp);
-                miniCard.addView(miniIcon);
-
-                LinearLayout miniLines = new LinearLayout(this);
-                miniLines.setOrientation(LinearLayout.VERTICAL);
-                miniLines.setLayoutParams(new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-
-                View line1 = new View(this);
-                line1.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(primaryTxt, 185), 2f, this));
-                LinearLayout.LayoutParams l1Lp = new LinearLayout.LayoutParams((int)(46 * d), (int)(3.5f * d));
-                l1Lp.bottomMargin = (int)(3 * d);
-                line1.setLayoutParams(l1Lp);
-                miniLines.addView(line1);
-
-                View line2 = new View(this);
-                line2.setBackground(ThemeHelper.createRoundedDrawable(ThemeHelper.withAlpha(secondaryTxt, 130), 2f, this));
-                line2.setLayoutParams(new LinearLayout.LayoutParams((int)(30 * d), (int)(2.5f * d)));
-                miniLines.addView(line2);
-
-                miniCard.addView(miniLines);
-                previewCanvas.addView(miniCard);
-
-                // Mini bottom social/support tiles row
-                LinearLayout miniTilesRow = new LinearLayout(this);
-                miniTilesRow.setOrientation(LinearLayout.HORIZONTAL);
-                miniTilesRow.setLayoutParams(new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, (int)(14 * d)));
+                miniCard.setBackground(DisplayStyleHelper.createCardDrawableForStyle(SettingsActivity.this, spec, light, accent));
+                int dotColor = spec.accentTileIcons ? accent : ThemeHelper.withAlpha(primaryTxt, 190);
                 for (int t = 0; t < 3; t++) {
-                    LinearLayout mt = new LinearLayout(this);
-                    mt.setGravity(Gravity.CENTER);
-                    mt.setBackground(DisplayStyleHelper.createCardDrawableForStyle(this, spec, light, accent));
-                    LinearLayout.LayoutParams mtLp = new LinearLayout.LayoutParams(
-                            0, LinearLayout.LayoutParams.MATCH_PARENT, 1f);
-                    if (t > 0) mtLp.leftMargin = (int)(4 * d);
-                    mt.setLayoutParams(mtLp);
-
-                    View dot = new View(this);
-                    int dotColor = spec.accentTileIcons ? accent : ThemeHelper.withAlpha(primaryTxt, 190);
-                    dot.setBackground(ThemeHelper.createRoundedDrawable(dotColor, 3f, this));
-                    dot.setLayoutParams(new LinearLayout.LayoutParams((int)(5 * d), (int)(5 * d)));
-                    mt.addView(dot);
-                    miniTilesRow.addView(mt);
+                    miniTiles[t].setBackground(DisplayStyleHelper.createCardDrawableForStyle(SettingsActivity.this, spec, light, accent));
+                    miniDots[t].setBackground(ThemeHelper.createRoundedDrawable(dotColor, 3f, SettingsActivity.this));
                 }
-                previewCanvas.addView(miniTilesRow);
-                tile.addView(previewCanvas);
 
-                // Name + check row
-                LinearLayout labelRow = new LinearLayout(this);
-                labelRow.setOrientation(LinearLayout.HORIZONTAL);
-                labelRow.setGravity(Gravity.CENTER_VERTICAL);
-                labelRow.setLayoutParams(new LinearLayout.LayoutParams(
-                        LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
-                TextView tvName = new TextView(this);
-                tvName.setText((idx + 1) + ". " + DisplayStyleHelper.getStyleName(this, idx));
-                tvName.setTextColor(primaryTxt);
-                tvName.setTextSize(12.2f);
-                tvName.setTypeface(null, Typeface.BOLD);
-                tvName.setSingleLine(true);
-                tvName.setEllipsize(TextUtils.TruncateAt.END);
-                tvName.setLayoutParams(new LinearLayout.LayoutParams(
-                        0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-                labelRow.addView(tvName);
-
-                TextView tvCheck = new TextView(this);
-                tvCheck.setText("✓");
-                tvCheck.setTextColor(accent);
-                tvCheck.setTextSize(13f);
-                tvCheck.setTypeface(null, Typeface.BOLD);
-                tvCheck.setPadding((int)(4 * d), 0, 0, 0);
-                checkViews[idx] = tvCheck;
-                labelRow.addView(tvCheck);
-                tile.addView(labelRow);
-
-                // Tag subtitle
-                TextView tvTag = new TextView(this);
-                tvTag.setText(DisplayStyleHelper.getStyleTag(this, idx));
-                tvTag.setTextColor(secondaryTxt);
-                tvTag.setTextSize(10.5f);
-                tvTag.setPadding(0, (int)(1 * d), 0, 0);
-                tagViews[idx] = tvTag;
-                tile.addView(tvTag);
+                tvName.setText((idx + 1) + ". " + DisplayStyleHelper.getStyleName(SettingsActivity.this, idx));
+                tvCheck.setVisibility(active ? View.VISIBLE : View.GONE);
+                tvTag.setText(DisplayStyleHelper.getStyleTag(SettingsActivity.this, idx));
+                tvTag.setTextColor(active ? accent : secondaryTxt);
 
                 tile.setOnClickListener(new View.OnClickListener() {
                     @Override
                     public void onClick(View v) {
                         selectedId[0] = idx;
-                        refreshSelection.run();
+                        notifyDataSetChanged();
                     }
                 });
 
-                row.addView(tile);
+                return tile;
             }
-            grid.addView(row);
-        }
+        };
 
-        sv.addView(grid);
-        root.addView(sv);
+        gridView.setAdapter(styleAdapter);
+        gridView.setSelection(selectedId[0]);
+        root.addView(gridView);
 
-        refreshSelection.run();
-
-        // Bottom actions row: Reset + Save
+        // Bottom actions row: Reset + Apply
         LinearLayout actions = new LinearLayout(this);
         actions.setOrientation(LinearLayout.HORIZONTAL);
         actions.setGravity(Gravity.CENTER_VERTICAL);
@@ -674,7 +669,8 @@ public class SettingsActivity extends Activity {
             @Override
             public void onClick(View v) {
                 selectedId[0] = 0;
-                refreshSelection.run();
+                styleAdapter.notifyDataSetChanged();
+                gridView.smoothScrollToPosition(0);
             }
         });
 
