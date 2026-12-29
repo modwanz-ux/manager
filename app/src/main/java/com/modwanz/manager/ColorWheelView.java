@@ -17,12 +17,15 @@ public class ColorWheelView extends View {
     }
 
     private final float[] hsv = new float[]{103f, 0.82f, 1.0f}; // default #6AFF2E
+    private float innerAngle = 98.4f;
+    private int selectedColor = Color.HSVToColor(hsv);
     private OnColorChangeListener listener;
 
     private final Paint outerRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint innerRingPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint thumbFillPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private final Paint thumbStrokePaint = new Paint(Paint.ANTI_ALIAS_FLAG);
+    private final RectF innerRect = new RectF();
 
     private float cx, cy, outerR, innerR;
     private int activeMode = 0; // 1 = outer hue, 2 = inner value/sat
@@ -62,12 +65,48 @@ public class ColorWheelView extends View {
     }
 
     public void setColor(int color) {
-        Color.colorToHSV(color, hsv);
+        if (activeMode != 0) return;
+        selectedColor = color;
+        float[] tmp = new float[3];
+        Color.colorToHSV(color, tmp);
+        if (tmp[1] > 0.01f) {
+            hsv[0] = tmp[0];
+        }
+        hsv[1] = tmp[1];
+        hsv[2] = tmp[2];
+
+        if (tmp[1] < 0.02f) {
+            innerAngle = tmp[2] >= 0.99f ? 0f : 240f + tmp[2] * 120f;
+        } else if (tmp[2] >= 0.98f) {
+            innerAngle = tmp[1] * 120f;
+        } else {
+            innerAngle = 120f + (1f - tmp[2]) * 120f;
+        }
         invalidate();
     }
 
     public int getColor() {
-        return Color.HSVToColor(hsv);
+        return selectedColor;
+    }
+
+    private int lerpColor(int c1, int c2, float t) {
+        float clamped = Math.max(0f, Math.min(1f, t));
+        int r = Math.round(Color.red(c1) + (Color.red(c2) - Color.red(c1)) * clamped);
+        int g = Math.round(Color.green(c1) + (Color.green(c2) - Color.green(c1)) * clamped);
+        int b = Math.round(Color.blue(c1) + (Color.blue(c2) - Color.blue(c1)) * clamped);
+        return Color.rgb(r, g, b);
+    }
+
+    private int colorAtInnerAngle(float hue, float deg) {
+        float a = ((deg % 360f) + 360f) % 360f;
+        int pureHue = Color.HSVToColor(new float[]{hue, 1f, 1f});
+        if (a < 120f) {
+            return lerpColor(Color.WHITE, pureHue, a / 120f);
+        } else if (a < 240f) {
+            return lerpColor(pureHue, Color.BLACK, (a - 120f) / 120f);
+        } else {
+            return lerpColor(Color.BLACK, Color.WHITE, (a - 240f) / 120f);
+        }
     }
 
     @Override
@@ -79,6 +118,7 @@ public class ColorWheelView extends View {
         float d = getResources().getDisplayMetrics().density;
         outerR = min - 22f * d;
         innerR = outerR - 26f * d;
+        innerRect.set(cx - innerR, cy - innerR, cx + innerR, cy + innerR);
         outerRingPaint.setShader(new SweepGradient(cx, cy, hueColors, null));
     }
 
@@ -90,15 +130,12 @@ public class ColorWheelView extends View {
         // Outer Hue circle
         canvas.drawCircle(cx, cy, outerR, outerRingPaint);
 
-        // Inner Value / Saturation arc
+        // Inner Value / Saturation ring
         int pureHue = Color.HSVToColor(new float[]{hsv[0], 1f, 1f});
         innerRingPaint.setShader(new SweepGradient(cx, cy, new int[]{
                 Color.WHITE, pureHue, Color.BLACK, Color.WHITE
         }, null));
-        RectF innerRect = new RectF(cx - innerR, cy - innerR, cx + innerR, cy + innerR);
         canvas.drawArc(innerRect, 0, 360, false, innerRingPaint);
-
-        int current = getColor();
 
         // Outer Hue Thumb
         double hueRad = Math.toRadians(hsv[0]);
@@ -108,11 +145,11 @@ public class ColorWheelView extends View {
         canvas.drawCircle(hx, hy, 13f * d, thumbFillPaint);
         canvas.drawCircle(hx, hy, 13f * d, thumbStrokePaint);
 
-        // Inner Brightness/Saturation Thumb
-        double valAngle = Math.toRadians(120 + (1f - hsv[2]) * 220f);
-        float vx = cx + (float) (innerR * Math.cos(valAngle));
-        float vy = cy + (float) (innerR * Math.sin(valAngle));
-        thumbFillPaint.setColor(current);
+        // Inner Brightness/Saturation Thumb (follows finger 1:1 around 360 degrees)
+        double valRad = Math.toRadians(innerAngle);
+        float vx = cx + (float) (innerR * Math.cos(valRad));
+        float vy = cy + (float) (innerR * Math.sin(valRad));
+        thumbFillPaint.setColor(selectedColor);
         canvas.drawCircle(vx, vy, 12f * d, thumbFillPaint);
         canvas.drawCircle(vx, vy, 12f * d, thumbStrokePaint);
     }
@@ -127,6 +164,9 @@ public class ColorWheelView extends View {
 
         switch (event.getAction()) {
             case MotionEvent.ACTION_DOWN:
+                if (getParent() != null) {
+                    getParent().requestDisallowInterceptTouchEvent(true);
+                }
                 float mid = (outerR + innerR) / 2f;
                 activeMode = dist >= mid ? 1 : 2;
                 updateFromTouch(angle);
@@ -137,29 +177,34 @@ public class ColorWheelView extends View {
             case MotionEvent.ACTION_UP:
             case MotionEvent.ACTION_CANCEL:
                 activeMode = 0;
+                if (getParent() != null) {
+                    getParent().requestDisallowInterceptTouchEvent(false);
+                }
                 return true;
         }
         return super.onTouchEvent(event);
     }
 
     private void updateFromTouch(float angle) {
+        float normAngle = ((angle % 360f) + 360f) % 360f;
         if (activeMode == 1) {
-            hsv[0] = angle % 360f;
-            if (hsv[1] < 0.2f) hsv[1] = 0.85f;
-            if (hsv[2] < 0.2f) hsv[2] = 0.95f;
-        } else if (activeMode == 2) {
-            float norm = ((angle - 120f + 360f) % 360f) / 360f;
-            if (norm < 0.5f) {
-                hsv[1] = Math.min(1f, 0.2f + norm * 1.6f);
-                hsv[2] = 1f;
-            } else {
-                hsv[1] = 1f;
-                hsv[2] = Math.max(0.05f, 1f - (norm - 0.5f) * 1.9f);
+            hsv[0] = normAngle;
+            if (innerAngle > 235f || innerAngle < 10f) {
+                innerAngle = 120f;
             }
+            selectedColor = colorAtInnerAngle(hsv[0], innerAngle);
+        } else if (activeMode == 2) {
+            innerAngle = normAngle;
+            selectedColor = colorAtInnerAngle(hsv[0], innerAngle);
         }
+
+        float savedHue = hsv[0];
+        Color.colorToHSV(selectedColor, hsv);
+        hsv[0] = savedHue;
+
         invalidate();
         if (listener != null) {
-            listener.onColorChanged(getColor());
+            listener.onColorChanged(selectedColor);
         }
     }
 }
