@@ -86,6 +86,7 @@ public class MainActivity extends Activity {
 		swipeRefresh = (SwipeRefreshLayout) findViewById(R.id.swipeRefresh);
 
 		setupReferenceLayoutUI();
+		UpdateNotifier.ensureChannel(this);
 		requestNotificationPermission();
 
 		if (swipeRefresh != null) {
@@ -504,6 +505,13 @@ public class MainActivity extends Activity {
 		} else {
 			renderAppsAccordion();
 		}
+		UpdateNotifier.syncValoraNotification(this, false);
+	}
+
+	@Override
+	protected void onStop() {
+		super.onStop();
+		UpdateNotifier.syncValoraNotification(this, false);
 	}
 
 	private void refreshInstalledStatesSmooth(String changedPkg, boolean animate) {
@@ -517,6 +525,7 @@ public class MainActivity extends Activity {
 				adapter.updateCardStateSmooth(container.getChildAt(i), m, animate);
 			}
 		}
+		checkAppUpdatesForNotification();
 	}
 
 	private void setupReferenceLayoutUI() {

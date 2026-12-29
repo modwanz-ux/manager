@@ -153,19 +153,20 @@ public class AppAdapter extends BaseAdapter {
         VH h = (VH) tag;
 
         String installedVersion = getInstalledVersion(m.packageName);
-        String latestVersion = m.latest;
+        String latestVersion = m.latest != null ? m.latest.trim() : "";
+        String installedTrim = installedVersion != null ? installedVersion.trim() : null;
 
         final String newText;
         final int newColor;
         final int targetIcon;
 
-        h.latest.setText(LangHelper.t(c, "Terbaru: ", "Latest: ") + m.latest);
+        h.latest.setText(LangHelper.t(c, "Terbaru: ", "Latest: ") + latestVersion);
 
-        if (installedVersion == null) {
+        if (installedTrim == null) {
             newText = LangHelper.t(c, "Tidak tersedia", "Unavailable");
             newColor = Color.parseColor("#e61919");
             targetIcon = R.drawable.ic_download;
-        } else if (installedVersion.equals(latestVersion)) {
+        } else if (installedTrim.equals(latestVersion)) {
             newText = LangHelper.t(c, "Terpasang", "Installed");
             newColor = Color.parseColor("#4CAF50");
             targetIcon = R.drawable.ic_uninstall;
@@ -360,53 +361,7 @@ public class AppAdapter extends BaseAdapter {
 
         updateCardStateSmooth(convertView, m, false);
 
-        /* Notifikasi Push Valora */
-        String installedVersion = getInstalledVersion(m.packageName);
-        String latestVersion = m.latest;
-
-        if (m.name != null && m.name.toLowerCase().contains("valora")) {
-            boolean allowNotification = prefs.getBoolean("valora_push", false);
-            android.app.NotificationManager nm =
-                    (android.app.NotificationManager) c.getSystemService(Context.NOTIFICATION_SERVICE);
-
-            if (!allowNotification) {
-                if (nm != null) {
-                    nm.cancel(m.name.hashCode());
-                }
-            } else {
-                if (installedVersion != null && !installedVersion.equals(latestVersion)) {
-                    if (nm != null) {
-                        String CHANNEL_ID = "modwanz_push_channel";
-                        android.app.Notification.Builder builder;
-                        if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.O) {
-                            builder = new android.app.Notification.Builder(c, CHANNEL_ID);
-                        } else {
-                            builder = new android.app.Notification.Builder(c);
-                        }
-
-                        Intent intent = new Intent(c, MainActivity.class);
-                        intent.putExtra("open_app", m.name);
-
-                        PendingIntent pendingIntent = PendingIntent.getActivity(
-                                c,
-                                m.name.hashCode(),
-                                intent,
-                                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-                        );
-
-                        android.app.Notification n = builder
-                                .setContentTitle(m.name)
-                                .setContentText(LangHelper.t(c, "Update tersedia", "Update available"))
-                                .setSmallIcon(R.drawable.ic_update)
-                                .setAutoCancel(true)
-                                .setContentIntent(pendingIntent)
-                                .build();
-
-                        nm.notify(m.name.hashCode(), n);
-                    }
-                }
-            }
-        }
+        /* Notifikasi Push Valora ditangani terpusat oleh UpdateNotifier */
 
         h.btnDownload.setOnClickListener(new View.OnClickListener() {
             @Override
@@ -414,7 +369,8 @@ public class AppAdapter extends BaseAdapter {
                 animateIconTap(v);
                 String versionInstalled = getInstalledVersion(m.packageName);
 
-                if (versionInstalled != null && versionInstalled.equals(m.latest)) {
+                String latestTrim = m.latest != null ? m.latest.trim() : "";
+                if (versionInstalled != null && versionInstalled.trim().equals(latestTrim)) {
                     try {
                         Intent intent = new Intent(Intent.ACTION_DELETE);
                         intent.setData(Uri.parse("package:" + m.packageName));

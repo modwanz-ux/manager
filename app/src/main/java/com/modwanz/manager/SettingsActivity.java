@@ -1,6 +1,10 @@
 package com.modwanz.manager;
 
+import android.Manifest;
 import android.app.Activity;
+import android.content.pm.PackageManager;
+import androidx.core.app.ActivityCompat;
+import androidx.core.content.ContextCompat;
 import android.app.AlertDialog;
 import android.app.Notification;
 import android.app.NotificationChannel;
@@ -50,10 +54,7 @@ public class SettingsActivity extends Activity {
 
     SharedPreferences prefs;
     private static final String PREFS_NAME = "modwanz_prefs";
-    private static final String CHANNEL_ID = "modwanz_push_channel";
-    private static final int NOTIF_VALORA = 1001;
-    private static final String GROUP_MODWANZ = "modwanz_group";
-    private static final int SUMMARY_ID = 9999;
+    private static final int REQ_POST_NOTIF = 2001;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -69,7 +70,7 @@ public class SettingsActivity extends Activity {
 
         prefs = getSharedPreferences(PREFS_NAME, MODE_PRIVATE);
 
-        createNotificationChannel();
+        UpdateNotifier.ensureChannel(this);
 
         btnBack = findViewById(R.id.btnBack);
         swChromeTabs = findViewById(R.id.swChromeTabs);
@@ -100,18 +101,14 @@ public class SettingsActivity extends Activity {
     }
 
     private void updateNotificationStatus() {
-        boolean valoraPush = prefs.getBoolean("valora_push", false);
-        boolean valoraUpdate = prefs.getBoolean("valora_update", false);
+        UpdateNotifier.syncValoraNotification(this, true);
+    }
 
-        if (valoraPush && valoraUpdate) {
-            showNotification("Valora", LangHelper.t(this, "Update tersedia", "Update available"), NOTIF_VALORA);
-        } else {
-            cancelNotification(NOTIF_VALORA);
-        }
-
-        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (!valoraPush && manager != null) {
-            manager.cancel(SUMMARY_ID);
+    @Override
+    public void onRequestPermissionsResult(int requestCode, String[] permissions, int[] grantResults) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults);
+        if (requestCode == REQ_POST_NOTIF) {
+            updateNotificationStatus();
         }
     }
 
@@ -125,83 +122,17 @@ public class SettingsActivity extends Activity {
                 prefs.edit().putBoolean(key, isChecked).apply();
                 String lbl = LangHelper.t(SettingsActivity.this, labelId, labelEn);
                 Toast.makeText(SettingsActivity.this, lbl + ": " + (isChecked ? "ON" : "OFF"), Toast.LENGTH_SHORT).show();
+                if ("valora_push".equals(key) && isChecked && Build.VERSION.SDK_INT >= 33) {
+                    if (ContextCompat.checkSelfPermission(SettingsActivity.this, Manifest.permission.POST_NOTIFICATIONS)
+                            != PackageManager.PERMISSION_GRANTED) {
+                        ActivityCompat.requestPermissions(SettingsActivity.this,
+                                new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_POST_NOTIF);
+                        return;
+                    }
+                }
                 updateNotificationStatus();
             }
         });
-    }
-
-    private void showNotification(String title, String message, int id) {
-        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        Notification.Builder builder;
-
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            builder = new Notification.Builder(this, CHANNEL_ID);
-        } else {
-            builder = new Notification.Builder(this);
-        }
-
-        Intent intent = new Intent(this, MainActivity.class);
-        intent.setAction("OPEN_UPDATE");
-
-        TaskStackBuilder stackBuilder = TaskStackBuilder.create(this);
-        stackBuilder.addParentStack(MainActivity.class);
-        stackBuilder.addNextIntent(intent);
-
-        PendingIntent pendingIntent = stackBuilder.getPendingIntent(
-                id,
-                PendingIntent.FLAG_UPDATE_CURRENT | PendingIntent.FLAG_IMMUTABLE
-        );
-
-        builder.setContentTitle(title)
-                .setContentText(message)
-                .setSmallIcon(android.R.drawable.stat_notify_more)
-                .setOngoing(true)
-                .setAutoCancel(false)
-                .setGroup(GROUP_MODWANZ)
-                .setContentIntent(pendingIntent);
-
-        manager.notify(id, builder.build());
-
-        Notification.Builder summary;
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            summary = new Notification.Builder(this, CHANNEL_ID);
-        } else {
-            summary = new Notification.Builder(this);
-        }
-
-        summary.setContentTitle("Modwanz")
-                .setContentText(LangHelper.t(this, "Notifikasi aplikasi", "App notifications"))
-                .setSmallIcon(android.R.drawable.stat_notify_more)
-                .setStyle(new Notification.InboxStyle().addLine("Valora"))
-                .setGroup(GROUP_MODWANZ)
-                .setGroupSummary(true);
-
-        manager.notify(SUMMARY_ID, summary.build());
-    }
-
-    public void setUpdateStatus(String app, boolean update) {
-        if (app != null && app.toLowerCase().contains("valora")) {
-            prefs.edit().putBoolean("valora_update", update).apply();
-        }
-        updateNotificationStatus();
-    }
-
-    private void cancelNotification(int id) {
-        NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-        if (manager != null) manager.cancel(id);
-    }
-
-    private void createNotificationChannel() {
-        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            NotificationChannel channel = new NotificationChannel(
-                    CHANNEL_ID,
-                    "Modwanz Push",
-                    NotificationManager.IMPORTANCE_DEFAULT
-            );
-            channel.setDescription("Push Notification Modwanz");
-            NotificationManager manager = (NotificationManager) getSystemService(Context.NOTIFICATION_SERVICE);
-            if (manager != null) manager.createNotificationChannel(channel);
-        }
     }
 
     public void openCustomUrl(View v) { openLink("https://github.com/modwanz"); }
