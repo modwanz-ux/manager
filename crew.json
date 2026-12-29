@@ -2,7 +2,7 @@
   "apps": [
     {
       "name": "Valora",
-      "description": "Valora Music",
+      "description": "Pemutar dan streaming musik Android",
       "latest": "1.0.2 - modwanz",
       "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/icon.png",
       "apk": "https://github.com/modwanz-ux/manager/releases/download/v1.0.0/Valora_1.0.0.-.modwanz.apk",
