@@ -3,7 +3,7 @@
     {
       "name": "Valora",
       "description": "Valora Music",
-      "latest": " 1.0.0 - modwanz",
+      "latest": "1.0.0 - modwanz",
       "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/icon.png",
       "apk": "https://github.com/modwanz-ux/manager/releases/download/v1.0.0/Valora_1.0.0.-.modwanz.apk",
      "changelog": "- Sponsor-block\n- Ad-free playback\n- Mini-player support\n- Local queue support\n- Gemini Model Updates\n- Live stream chat support, etc\n- Built-in video and playlist downloader\n- Background & Picture-in-Picture support",
