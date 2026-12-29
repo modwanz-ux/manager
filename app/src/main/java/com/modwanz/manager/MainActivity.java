@@ -67,6 +67,7 @@ public class MainActivity extends Activity {
 	SwipeRefreshLayout swipeRefresh;
 	private BroadcastReceiver packageReceiver;
 	private boolean isPackageReceiverRegistered = false;
+	private long lastJsonFetchMs = 0L;
 
 	private static final String PREF_NAME = "modwanz_pref";
 	private static final String KEY_FIRST = "first_open";
@@ -360,27 +361,7 @@ public class MainActivity extends Activity {
 		CheckManagerUpdate() {}
 		CheckManagerUpdate(boolean silent) { this.silent = silent; }
 		protected String doInBackground(String... urls) {
-			HttpURLConnection c = null;
-			BufferedReader br = null;
-			try {
-				String sep = urls[0].contains("?") ? "&" : "?";
-				URL url = new URL(urls[0] + sep + "t=" + System.currentTimeMillis());
-				c = (HttpURLConnection) url.openConnection();
-				c.setUseCaches(false);
-				c.setRequestProperty("Cache-Control", "no-cache");
-				c.setConnectTimeout(8000);
-				c.setReadTimeout(8000);
-				br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-				StringBuilder sb = new StringBuilder();
-				String line;
-				while ((line = br.readLine()) != null) sb.append(line);
-				return sb.toString();
-			} catch (Exception e) {
-				return null;
-			} finally {
-				try { if (br != null) br.close(); } catch (Exception ignored) {}
-				try { if (c != null) c.disconnect(); } catch (Exception ignored) {}
-			}
+			return GithubLive.fetchText("update.json");
 		}
 
 		protected void onPostExecute(String json) {
@@ -422,29 +403,8 @@ public class MainActivity extends Activity {
 
 	class LoadJSON extends AsyncTask<String, Void, String> {
 		protected String doInBackground(String... urls) {
-			HttpURLConnection c = null;
-			BufferedReader br = null;
-			try {
-				String sep = urls[0].contains("?") ? "&" : "?";
-				URL url = new URL(urls[0] + sep + "t=" + System.currentTimeMillis());
-				c = (HttpURLConnection) url.openConnection();
-				c.setUseCaches(false);
-				c.setRequestProperty("Cache-Control", "no-cache");
-				c.setConnectTimeout(8000);
-				c.setReadTimeout(8000);
-				br = new BufferedReader(new InputStreamReader(c.getInputStream(), "UTF-8"));
-				StringBuilder sb = new StringBuilder();
-				String line;
-				while ((line = br.readLine()) != null) {
-					sb.append(line);
-				}
-				return sb.toString();
-			} catch (Exception e) {
-				return null;
-			} finally {
-				try { if (br != null) br.close(); } catch (Exception ignored) {}
-				try { if (c != null) c.disconnect(); } catch (Exception ignored) {}
-			}
+			lastJsonFetchMs = System.currentTimeMillis();
+			return GithubLive.fetchText("crew.json");
 		}
 
 		protected void onPostExecute(String json) {
@@ -506,6 +466,9 @@ public class MainActivity extends Activity {
 			renderAppsAccordion();
 		}
 		UpdateNotifier.syncValoraNotification(this, false);
+		if (System.currentTimeMillis() - lastJsonFetchMs > 3000L) {
+			new LoadJSON().executeOnExecutor(AsyncTask.THREAD_POOL_EXECUTOR, JSON_URL);
+		}
 	}
 
 	@Override

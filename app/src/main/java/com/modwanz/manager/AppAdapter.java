@@ -598,20 +598,11 @@ public class AppAdapter extends BaseAdapter {
 
         @Override
         protected JSONObject doInBackground(String... urls) {
-            HttpURLConnection h = null;
-            BufferedReader br = null;
             try {
-                URL url = new URL(urls[0]);
-                h = (HttpURLConnection) url.openConnection();
-                h.setConnectTimeout(8000);
-                h.setReadTimeout(8000);
+                String json = GithubLive.fetchText("crew.json");
+                if (json == null || json.trim().isEmpty()) return null;
 
-                br = new BufferedReader(new InputStreamReader(h.getInputStream(), "UTF-8"));
-                StringBuilder sb = new StringBuilder();
-                String line;
-                while ((line = br.readLine()) != null) sb.append(line);
-
-                JSONObject root = new JSONObject(sb.toString());
+                JSONObject root = new JSONObject(json);
                 if (root.has("apps")) {
                     JSONArray arr = root.getJSONArray("apps");
                     for (int i = 0; i < arr.length(); i++) {
@@ -624,9 +615,6 @@ public class AppAdapter extends BaseAdapter {
                 return null;
             } catch (Exception e) {
                 return null;
-            } finally {
-                try { if (br != null) br.close(); } catch (Exception ignored) {}
-                try { if (h != null) h.disconnect(); } catch (Exception ignored) {}
             }
         }
 

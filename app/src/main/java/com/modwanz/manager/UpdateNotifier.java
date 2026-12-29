@@ -102,11 +102,6 @@ public class UpdateNotifier {
         String pkg = prefs.getString(KEY_VALORA_PKG, DEFAULT_VALORA_PKG);
         String latest = prefs.getString(KEY_VALORA_LATEST, "");
 
-        if (latest.trim().isEmpty() && fetchIfUnknown) {
-            fetchAndSyncAsync(c.getApplicationContext());
-            return;
-        }
-
         boolean hasUpdate = isValoraUpdateAvailable(c, pkg, latest);
         prefs.edit().putBoolean(KEY_VALORA_UPDATE, hasUpdate).apply();
 
@@ -115,27 +110,21 @@ public class UpdateNotifier {
         } else {
             cancelValoraNotification(c);
         }
+
+        if (fetchIfUnknown) {
+            fetchAndSyncAsync(c.getApplicationContext());
+        }
     }
 
     private static void fetchAndSyncAsync(final Context appCtx) {
         new Thread(new Runnable() {
             @Override
             public void run() {
-                HttpURLConnection conn = null;
-                BufferedReader br = null;
                 try {
-                    URL url = new URL(CREW_JSON_URL + "?t=" + System.currentTimeMillis());
-                    conn = (HttpURLConnection) url.openConnection();
-                    conn.setUseCaches(false);
-                    conn.setRequestProperty("Cache-Control", "no-cache");
-                    conn.setConnectTimeout(8000);
-                    conn.setReadTimeout(8000);
-                    br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
-                    StringBuilder sb = new StringBuilder();
-                    String line;
-                    while ((line = br.readLine()) != null) sb.append(line);
+                    String json = GithubLive.fetchText("crew.json");
+                    if (json == null || json.trim().isEmpty()) return;
 
-                    JSONObject root = new JSONObject(sb.toString());
+                    JSONObject root = new JSONObject(json);
                     if (root.has("apps")) {
                         JSONArray arr = root.getJSONArray("apps");
                         for (int i = 0; i < arr.length(); i++) {
@@ -156,11 +145,7 @@ public class UpdateNotifier {
                             }
                         }
                     }
-                } catch (Exception ignored) {
-                } finally {
-                    try { if (br != null) br.close(); } catch (Exception ignored) {}
-                    try { if (conn != null) conn.disconnect(); } catch (Exception ignored) {}
-                }
+                } catch (Exception ignored) {}
             }
         }).start();
     }
