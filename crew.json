@@ -15,7 +15,7 @@
       "description": "Klien YouTube Termodifikasi",
       "latest": "1.0.0 - modwanz",
       "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/logo.png",
-      "apk": "https://github.com/modwanz-ux/ytmodwanz/releases/download/V.1.0.0/YouTube.Modwanz_1.0.0.-.modwanz.apk",
+      "apk": "#",
       "changelog": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Standalone & Independent\n- Flexible Playback Controls\n- Background Play & Picture-in-Picture",
       "infoKey": "ytm",
       "packageName": "com.modwanz.youtube"
