@@ -6,39 +6,31 @@
       "latest": "1.0.0 - modwanz",
       "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/icon.png",
       "apk": "https://github.com/modwanz-ux/manager/releases/download/v1.0.0/Valora_1.0.0.-.modwanz.apk",
-     "changelog": "- Real-Time Synced Lyrics\n- Hi-Fi & High-Quality Audio\n- Instant, Smooth Streaming\n- Offline Downloads & Local Files\n- Modern Glass UI & Smart Updates\n- Custom Profile & Animated Avatar Rings",
+      "changelog": "- Real-Time Synced Lyrics\n- Hi-Fi & High-Quality Audio\n- Instant, Smooth Streaming\n- Offline Downloads & Local Files\n- Modern Glass UI & Smart Updates\n- Custom Profile & Animated Avatar Rings",
       "infoKey": "vlr",
       "packageName": "com.valora.music"
     },
-    
     {
       "name": "YouTube Modwanz",
       "description": "Klien YouTube Termodifikasi",
       "latest": "1.0.0 - modwanz",
       "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/logo.png",
       "apk": "https://github.com/modwanz-ux/ytmodwanz/releases/download/V.1.0.0/YouTube.Modwanz_1.0.0.-.modwanz.apk",
-     "changelog": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Standalone & Independent\n- Flexible Playback Controls\n- Background Play & Picture-in-Picture",
+      "changelog": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Standalone & Independent\n- Flexible Playback Controls\n- Background Play & Picture-in-Picture",
       "infoKey": "ytm",
       "packageName": "com.modwanz.youtube"
-    },
-    
-    
-    
-   ],
-  "info": {
-  "vlr": {
-    "title": "Valora",
-    "message": " -Real-Time Synced Lyrics\n- Hi-Fi & High-Quality Audio\n- Instant, Smooth Streaming\n- Offline Downloads & Local Files\n- Modern Glass UI & Smart Updates\n- Custom Profile & Animated Avatar Rings",
-     "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/icon.png"
-    },
-    
-  "ytm": {
-    "title": "YouTube Modwanz",
-    "message": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Standalone & Independent\n- Flexible Playback Controls\n- Background Play & Picture-in-Picture",
-     "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/logo.png"
-    }    
-    
     }
+  ],
+  "info": {
+    "vlr": {
+      "title": "Valora",
+      "message": "- Real-Time Synced Lyrics\n- Hi-Fi & High-Quality Audio\n- Instant, Smooth Streaming\n- Offline Downloads & Local Files\n- Modern Glass UI & Smart Updates\n- Custom Profile & Animated Avatar Rings",
+      "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/icon.png"
+    },
+    "ytm": {
+      "title": "YouTube Modwanz",
+      "message": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Standalone & Independent\n- Flexible Playback Controls\n- Background Play & Picture-in-Picture",
+      "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/logo.png"
+    }
+  }
 }
-
-
