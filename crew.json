@@ -17,7 +17,7 @@
       "latest": "1.0.0 - modwanz",
       "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/logo.png",
       "apk": "https://github.com/modwanz-ux/ytmodwanz/releases/download/V.1.0.0/YouTube.Modwanz_1.0.0.-.modwanz.apk",
-     "changelog": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Flexible Playback Controls\n- Standalone & Independent\n- Background Play & Picture-in-Picture",
+     "changelog": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Standalone & Independent\n- Flexible Playback Controls\n- Background Play & Picture-in-Picture",
       "infoKey": "ytm",
       "packageName": "com.modwanz.youtube"
     },
@@ -34,7 +34,7 @@
     
   "ytm": {
     "title": "YouTube Modwanz",
-    "message": "- Sponsor-block\n- Ad-free playback\n- Mini-player support\n- Local queue support\n- Gemini Model Updates\n- Live stream chat support, etc\n- Built-in video and playlist downloader\n- Background & Picture-in-Picture support",
+    "message": "- Ad-Free Playback\n- Offline Downloads\n- SponsorBlock Integration\n- Standalone & Independent\n- Flexible Playback Controls\n- Background Play & Picture-in-Picture",
      "icon": "https://raw.githubusercontent.com/modwanz-ux/manager/main/icon/logo.png"
     }    
     
